@@ -1,0 +1,77 @@
+// One-time LINE channel setup: points the webhook at the deployed Worker, tests it,
+// and installs the 4-tile rich menu (assets/richmenu.png) as the default for every user.
+//
+//   node scripts/line-setup.mjs https://<worker>.workers.dev
+//
+// Reads LINE_CHANNEL_ACCESS_TOKEN from the environment, or from .dev.vars (git-ignored).
+import { readFileSync } from "node:fs";
+
+const base = process.argv[2]?.replace(/\/$/, "");
+if (!base?.startsWith("https://")) {
+	console.error("usage: node scripts/line-setup.mjs https://<worker>.workers.dev");
+	process.exit(1);
+}
+
+function token() {
+	if (process.env.LINE_CHANNEL_ACCESS_TOKEN) {
+		return process.env.LINE_CHANNEL_ACCESS_TOKEN;
+	}
+	const vars = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8");
+	const m = vars.match(/^LINE_CHANNEL_ACCESS_TOKEN\s*=\s*"?([^"\n]+)"?/m);
+	if (!m) {
+		throw new Error("LINE_CHANNEL_ACCESS_TOKEN not set and not in .dev.vars");
+	}
+	return m[1].trim();
+}
+const auth = { authorization: `Bearer ${token()}` };
+
+async function api(method, url, body, type = "application/json") {
+	const res = await fetch(url, {
+		method,
+		headers: { ...auth, ...(body ? { "content-type": type } : null) },
+		body: body && type === "application/json" ? JSON.stringify(body) : body,
+	});
+	const text = await res.text();
+	if (!res.ok) {
+		throw new Error(`${method} ${url} -> ${res.status} ${text}`);
+	}
+	return text ? JSON.parse(text) : {};
+}
+const BOT = "https://api.line.me/v2/bot";
+
+const endpoint = `${base}/webhook`;
+await api("PUT", `${BOT}/channel/webhook/endpoint`, { endpoint });
+console.log("webhook set:", endpoint);
+const test = await api("POST", `${BOT}/channel/webhook/test`, { endpoint });
+console.log(
+	"webhook test:",
+	test.success ? "OK" : `FAILED ${test.statusCode} ${test.reason} ${test.detail}`,
+);
+
+// Replace any rich menus this script made before.
+const { richmenus = [] } = await api("GET", `${BOT}/richmenu/list`);
+for (const m of richmenus.filter((m) => m.name === "keptok-main")) {
+	await api("DELETE", `${BOT}/richmenu/${m.richMenuId}`);
+}
+
+const W = 2500;
+const H = 843;
+const labels = ["ใกล้ฉัน", "การจองของฉัน", "ร้านโปรด", "ช่วยเหลือ"];
+const { richMenuId } = await api("POST", `${BOT}/richmenu`, {
+	size: { width: W, height: H },
+	selected: true,
+	name: "keptok-main",
+	chatBarText: "เมนูเก็บตก",
+	areas: labels.map((text, i) => ({
+		bounds: { x: i * 625, y: 0, width: 625, height: H },
+		action: { type: "message", label: text, text },
+	})),
+});
+await api(
+	"POST",
+	`https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
+	readFileSync(new URL("../assets/richmenu.png", import.meta.url)),
+	"image/png",
+);
+await api("POST", `${BOT}/user/all/richmenu/${richMenuId}`);
+console.log("rich menu installed:", richMenuId);

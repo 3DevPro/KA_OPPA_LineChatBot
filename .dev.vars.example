@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) for `cf dev`, scripts/line-setup.mjs and `cf deploy --secrets-file .dev.vars`.
+LINE_CHANNEL_SECRET=
+LINE_CHANNEL_ACCESS_TOKEN=
+ADMIN_KEY=
