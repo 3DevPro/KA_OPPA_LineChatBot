@@ -2,7 +2,7 @@
 
 LINE chatbot for **เก็บตก KepTok** (ทีม KA OPPA, Case SDGs): จอง Surprise Box ขนมเหลือท้ายวันลด 50-70% จากร้านใกล้บ้านผ่านแชท และรับแจ้งเตือนเมื่อร้านที่ติดตามลงกล่องใหม่
 
-Every listing is one shop's **Surprise Box**: the shop packs whatever is left that day, and buyers cannot pick items. This moves slow sellers too, and nobody skips the full-price item to wait for its discount. `orig` is the box's value at normal prices, `descr` what it usually holds.
+Every listing is one shop's **Surprise Box**: the shop packs whatever is left that day, and buyers cannot pick items. This moves slow sellers too, and nobody skips the full-price item to wait for its discount. `orig` is the box's value at normal prices.
 
 Runs on Cloudflare Workers with a D1 database. The shops are fictional and no money changes hands.
 
@@ -61,7 +61,7 @@ Needs the `cf` CLI (`npm i -g cf`) and a LINE Messaging API channel.
 ```sh
 curl -X POST https://<worker>/api/listings \
   -H "Authorization: Bearer $ADMIN_KEY" -H "content-type: application/json" \
-  -d '{"shop":"แป้งนุ่ม","area":"รังสิต","cat":"bakery","desc":"มักมีปังเนยสดและโดนัท 4 ชิ้น","orig":120,"price":49,"qty":3,"from":"20:00","to":"21:00","lat":13.989,"lng":100.617,"img":"cakes"}'
+  -d '{"shop":"แป้งนุ่ม","area":"รังสิต","cat":"bakery","orig":120,"price":49,"qty":3,"from":"20:00","to":"21:00","lat":13.989,"lng":100.617,"img":"cakes"}'
 ```
 
 `qty` is the number of boxes and `title` defaults to "Surprise Box". Everyone following that shop gets a LINE push. Push messages count against the Official Account's monthly free quota; replies do not.

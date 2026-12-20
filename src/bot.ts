@@ -71,9 +71,7 @@ async function onText(ctx: Ctx, userId: string, raw: string): Promise<Array<Mess
 	if (/ร้านโปรด|ติดตาม/.test(t)) {
 		const shops = await followedShops(ctx.db, userId);
 		if (!shops.length) {
-			return [
-				text('ยังไม่ได้ติดตามร้านไหนค่ะ กด "♡ ติดตาม" ข้างชื่อร้านบนการ์ด แล้วเราจะแจ้งเมื่อร้านลงกล่องใหม่', MAIN_QR),
-			];
+			return [text('ยังไม่ได้ติดตามร้านไหนค่ะ กด "ติดตาม" ข้างชื่อร้าน แล้วเราจะแจ้งเมื่อร้านลงกล่องใหม่', MAIN_QR)];
 		}
 		const ls = await listingsForShops(ctx.db, shops);
 		const head = text(`ร้านที่ติดตาม: ${shops.join(", ")}`.slice(0, 1000));

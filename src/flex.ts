@@ -34,12 +34,9 @@ const badge = (text: string, bg: string, color: string, edge: "start" | "end") =
 
 const distance = (km: number) => (km < 1 ? `${Math.round(km * 1000)} ม.` : `${km.toFixed(1)} กม.`);
 
-/**
- * One shop's Surprise Box. Kept to four lines: who, what it usually holds, price, when.
- * "ติดตาม" sits beside the shop name so the card has a single button.
- */
+/** One shop's Surprise Box: shop, price, pickup time, one button. */
 function listingBubble(base: string, l: Listing & { km?: number }) {
-	const when = [`รับ ${l.pick_from}-${l.pick_to}`, l.km === undefined ? l.area : distance(l.km)];
+	const where = l.km === undefined ? l.area : distance(l.km);
 	return {
 		type: "bubble",
 		size: "kilo",
@@ -80,7 +77,7 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 						},
 						{
 							type: "text",
-							text: "♡ ติดตาม",
+							text: "ติดตาม",
 							size: "xs",
 							color: INK2,
 							flex: 0,
@@ -88,14 +85,7 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 						},
 					],
 				},
-				{
-					type: "text",
-					text: `🎁 Surprise Box · ${l.descr}`,
-					size: "xs",
-					color: INK2,
-					wrap: true,
-					maxLines: 2,
-				},
+				{ type: "text", text: "Surprise Box", size: "xs", color: INK2 },
 				{
 					type: "box",
 					layout: "baseline",
@@ -105,15 +95,28 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 						{ type: "text", text: `฿${l.price}`, weight: "bold", size: "xl", color: INK, flex: 0 },
 						{
 							type: "text",
-							text: `มูลค่า ฿${l.orig}`,
-							size: "xs",
+							text: `฿${l.orig}`,
+							size: "sm",
 							color: INK2,
 							decoration: "line-through",
 							flex: 0,
 						},
 					],
 				},
-				{ type: "text", text: when.join(" · "), size: "xs", color: LEAF },
+				{
+					type: "box",
+					layout: "baseline",
+					contents: [
+						{
+							type: "text",
+							text: `รับ ${l.pick_from}-${l.pick_to}`,
+							size: "xs",
+							color: LEAF,
+							flex: 1,
+						},
+						{ type: "text", text: where, size: "xs", color: INK2, flex: 0 },
+					],
+				},
 			],
 		},
 		footer: {
@@ -180,31 +183,12 @@ export function ticket(l: Listing, code: string): Message {
 				spacing: "sm",
 				paddingAll: "18px",
 				contents: [
-					{ type: "text", text: "✓ จองแล้ว · รหัสรับของ", size: "xs", color: LEAF, weight: "bold" },
+					{ type: "text", text: "รหัสรับของ", size: "xs", color: LEAF, weight: "bold" },
 					{ type: "text", text: code, weight: "bold", size: "4xl", color: INK },
 					{ type: "separator", margin: "md" },
-					{
-						type: "text",
-						text: `Surprise Box · ${l.shop}`,
-						weight: "bold",
-						color: INK,
-						wrap: true,
-						margin: "md",
-					},
-					{
-						type: "text",
-						text: `รับ ${l.pick_from}-${l.pick_to} · ฿${l.price}`,
-						size: "sm",
-						color: INK,
-					},
-					{
-						type: "text",
-						text: "ร้านจัดขนมที่เหลือวันนี้ให้ ลุ้นตอนเปิดกล่อง แสดงรหัสนี้ที่ร้าน",
-						size: "xxs",
-						color: INK2,
-						wrap: true,
-						margin: "md",
-					},
+					{ type: "text", text: l.shop, weight: "bold", color: INK, wrap: true, margin: "md" },
+					{ type: "text", text: `Surprise Box ฿${l.price}`, size: "sm", color: INK },
+					{ type: "text", text: `รับ ${l.pick_from}-${l.pick_to}`, size: "sm", color: INK },
 				],
 			},
 		},

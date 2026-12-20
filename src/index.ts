@@ -136,7 +136,7 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 	) {
 		return json(
 			{
-				error: `required: shop, area (one of ${AREAS.join("/")}), cat, orig (box value), price, qty (boxes), from, to, lat, lng; optional: desc (what the box usually holds), title, img`,
+				error: `required: shop, area (one of ${AREAS.join("/")}), cat, orig (box value), price, qty (boxes), from, to, lat, lng; optional: title, img`,
 			},
 			400,
 		);
