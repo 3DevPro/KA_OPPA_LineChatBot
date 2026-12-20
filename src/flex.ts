@@ -17,45 +17,85 @@ export const postback = (label: string, data: string, displayText?: string) => (
 	...(displayText ? { displayText } : null),
 });
 
+const badge = (text: string, bg: string, color: string, edge: "start" | "end") => ({
+	type: "box",
+	layout: "vertical",
+	position: "absolute",
+	offsetTop: "10px",
+	...(edge === "start" ? { offsetStart: "10px" } : { offsetEnd: "10px" }),
+	backgroundColor: bg,
+	cornerRadius: "20px",
+	paddingTop: "3px",
+	paddingBottom: "3px",
+	paddingStart: "10px",
+	paddingEnd: "10px",
+	contents: [{ type: "text", text, color, weight: "bold", size: "xs" }],
+});
+
+const distance = (km: number) => (km < 1 ? `${Math.round(km * 1000)} ม.` : `${km.toFixed(1)} กม.`);
+
+/**
+ * One shop's Surprise Box. Kept to four lines: who, what it usually holds, price, when.
+ * "ติดตาม" sits beside the shop name so the card has a single button.
+ */
 function listingBubble(base: string, l: Listing & { km?: number }) {
-	const meta = [`รับ ${l.pick_from}-${l.pick_to}`, `เหลือ ${l.qty}`];
-	if (l.km !== undefined) {
-		meta.unshift(`${l.km < 1 ? Math.round(l.km * 1000) + " ม." : l.km.toFixed(1) + " กม."}`);
-	}
+	const when = [`รับ ${l.pick_from}-${l.pick_to}`, l.km === undefined ? l.area : distance(l.km)];
 	return {
 		type: "bubble",
 		size: "kilo",
 		hero: {
 			type: "box",
 			layout: "vertical",
-			contents: [
-				{ type: "image", url: img(base, l), size: "full", aspectRatio: "4:3", aspectMode: "cover" },
-				{
-					type: "box",
-					layout: "vertical",
-					position: "absolute",
-					offsetTop: "10px",
-					offsetStart: "10px",
-					backgroundColor: RED,
-					cornerRadius: "6px",
-					paddingAll: "4px",
-					paddingStart: "8px",
-					paddingEnd: "8px",
-					contents: [
-						{ type: "text", text: `-${pct(l)}%`, color: "#FFFFFF", weight: "bold", size: "sm" },
-					],
-				},
-			],
 			paddingAll: "0px",
+			contents: [
+				{
+					type: "image",
+					url: img(base, l),
+					size: "full",
+					aspectRatio: "20:13",
+					aspectMode: "cover",
+				},
+				badge(`-${pct(l)}%`, RED, "#FFFFFF", "start"),
+				badge(`เหลือ ${l.qty} กล่อง`, "#FFFFFF", l.qty <= 2 ? RED : INK, "end"),
+			],
 		},
 		body: {
 			type: "box",
 			layout: "vertical",
-			spacing: "xs",
+			spacing: "sm",
+			paddingAll: "16px",
 			contents: [
-				{ type: "text", text: l.shop, size: "xs", color: INK2 },
-				{ type: "text", text: l.title, weight: "bold", size: "md", color: INK, wrap: true },
-				{ type: "text", text: l.descr || " ", size: "xs", color: INK2, wrap: true, maxLines: 2 },
+				{
+					type: "box",
+					layout: "baseline",
+					contents: [
+						{
+							type: "text",
+							text: l.shop,
+							weight: "bold",
+							size: "md",
+							color: INK,
+							flex: 1,
+							wrap: true,
+						},
+						{
+							type: "text",
+							text: "♡ ติดตาม",
+							size: "xs",
+							color: INK2,
+							flex: 0,
+							action: postback("ติดตาม", `a=follow&shop=${encodeURIComponent(l.shop)}`),
+						},
+					],
+				},
+				{
+					type: "text",
+					text: `🎁 Surprise Box · ${l.descr}`,
+					size: "xs",
+					color: INK2,
+					wrap: true,
+					maxLines: 2,
+				},
 				{
 					type: "box",
 					layout: "baseline",
@@ -65,21 +105,21 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 						{ type: "text", text: `฿${l.price}`, weight: "bold", size: "xl", color: INK, flex: 0 },
 						{
 							type: "text",
-							text: `฿${l.orig}`,
-							size: "sm",
+							text: `มูลค่า ฿${l.orig}`,
+							size: "xs",
 							color: INK2,
 							decoration: "line-through",
 							flex: 0,
 						},
 					],
 				},
-				{ type: "text", text: meta.join(" · "), size: "xs", color: LEAF },
+				{ type: "text", text: when.join(" · "), size: "xs", color: LEAF },
 			],
 		},
 		footer: {
 			type: "box",
 			layout: "vertical",
-			spacing: "sm",
+			paddingTop: "0px",
 			contents: [
 				{
 					type: "button",
@@ -87,13 +127,6 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 					color: INK,
 					height: "sm",
 					action: postback("จองเลย", `a=ask&id=${l.id}`),
-				},
-				{
-					type: "button",
-					style: "link",
-					height: "sm",
-					color: INK,
-					action: postback("ติดตามร้านนี้", `a=follow&shop=${encodeURIComponent(l.shop)}`),
 				},
 			],
 		},
@@ -121,7 +154,7 @@ export function confirmReserve(l: Listing): Message {
 		altText: `ยืนยันจอง ${l.title}`,
 		template: {
 			type: "confirm",
-			text: `จอง ${l.title} จาก ${l.shop}\n฿${l.price} รับ ${l.pick_from}-${l.pick_to}`.slice(
+			text: `จอง Surprise Box ร้าน ${l.shop}\n฿${l.price} (มูลค่า ฿${l.orig})\nรับ ${l.pick_from}-${l.pick_to}`.slice(
 				0,
 				240,
 			),
@@ -133,6 +166,7 @@ export function confirmReserve(l: Listing): Message {
 	};
 }
 
+/** Pickup ticket. The quick replies offer the next steps instead of crowding the card. */
 export function ticket(l: Listing, code: string): Message {
 	return {
 		type: "flex",
@@ -144,22 +178,28 @@ export function ticket(l: Listing, code: string): Message {
 				type: "box",
 				layout: "vertical",
 				spacing: "sm",
+				paddingAll: "18px",
 				contents: [
-					{ type: "text", text: "จองสำเร็จ", weight: "bold", color: LEAF, size: "sm" },
-					{ type: "text", text: "รหัสรับของ", size: "xs", color: INK2, margin: "md" },
-					{ type: "text", text: code, weight: "bold", size: "3xl", color: INK },
+					{ type: "text", text: "✓ จองแล้ว · รหัสรับของ", size: "xs", color: LEAF, weight: "bold" },
+					{ type: "text", text: code, weight: "bold", size: "4xl", color: INK },
 					{ type: "separator", margin: "md" },
-					{ type: "text", text: l.title, weight: "bold", color: INK, wrap: true, margin: "md" },
-					{ type: "text", text: l.shop, size: "sm", color: INK2 },
 					{
 						type: "text",
-						text: `รับที่ร้าน ${l.pick_from}-${l.pick_to} · ฿${l.price}`,
+						text: `Surprise Box · ${l.shop}`,
+						weight: "bold",
+						color: INK,
+						wrap: true,
+						margin: "md",
+					},
+					{
+						type: "text",
+						text: `รับ ${l.pick_from}-${l.pick_to} · ฿${l.price}`,
 						size: "sm",
 						color: INK,
 					},
 					{
 						type: "text",
-						text: "แสดงรหัสนี้ที่ร้านตอนมารับ เดโมนี้ไม่มีการตัดเงินจริง",
+						text: "ร้านจัดขนมที่เหลือวันนี้ให้ ลุ้นตอนเปิดกล่อง แสดงรหัสนี้ที่ร้าน",
 						size: "xxs",
 						color: INK2,
 						wrap: true,
@@ -167,6 +207,18 @@ export function ticket(l: Listing, code: string): Message {
 					},
 				],
 			},
+		},
+		quickReply: {
+			items: [
+				{
+					type: "action",
+					action: postback(
+						`ติดตาม ${l.shop}`.slice(0, 20),
+						`a=follow&shop=${encodeURIComponent(l.shop)}`,
+					),
+				},
+				{ type: "action", action: { type: "message", label: "การจองของฉัน", text: "การจองของฉัน" } },
+			],
 		},
 	};
 }
@@ -186,7 +238,14 @@ export function reservationList(rs: Array<Reservation>): Message {
 					spacing: "xs",
 					contents: [
 						{ type: "text", text: r.code, weight: "bold", size: "xxl", color: INK },
-						{ type: "text", text: r.title, weight: "bold", size: "sm", color: INK, wrap: true },
+						{
+							type: "text",
+							text: "Surprise Box",
+							weight: "bold",
+							size: "sm",
+							color: INK,
+							wrap: true,
+						},
 						{ type: "text", text: r.shop, size: "xs", color: INK2, wrap: true },
 						{ type: "text", text: `รับ ${r.pick_from}-${r.pick_to}`, size: "xs", color: LEAF },
 					],

@@ -113,7 +113,8 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 	const shop = str(b.shop, 40);
 	const area = typeof b.area === "string" && AREAS.includes(b.area) ? b.area : null;
 	const cat = b.cat === "bakery" || b.cat === "cafe" || b.cat === "dessert" ? b.cat : null;
-	const title = str(b.title, 50);
+	// Every listing is a Surprise Box; a shop may still name its box.
+	const title = str(b.title, 50) ?? "Surprise Box";
 	const orig = int(b.orig, 20, 100_000);
 	const price = int(b.price, 1, 100_000);
 	const qty = int(b.qty, 1, 50);
@@ -125,7 +126,6 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 		!shop ||
 		!area ||
 		!cat ||
-		!title ||
 		!orig ||
 		!price ||
 		!qty ||
@@ -136,7 +136,7 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 	) {
 		return json(
 			{
-				error: `required: shop, area (one of ${AREAS.join("/")}), cat, title, orig, price, qty, from, to, lat, lng`,
+				error: `required: shop, area (one of ${AREAS.join("/")}), cat, orig (box value), price, qty (boxes), from, to, lat, lng; optional: desc (what the box usually holds), title, img`,
 			},
 			400,
 		);
@@ -167,8 +167,8 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 	if (followers.length) {
 		ctx.waitUntil(
 			multicast(env.LINE_CHANNEL_ACCESS_TOKEN, followers, [
-				{ type: "text", text: `${shop} ลงของใหม่แล้ว รับ ${from}-${to} ไปก่อนหมดนะคะ` },
-				listingCarousel(base, [listing], `${shop} ลงของใหม่: ${title}`),
+				{ type: "text", text: `${shop} ลง Surprise Box แล้ว ${qty} กล่อง รับ ${from}-${to}` },
+				listingCarousel(base, [listing], `${shop} ลง Surprise Box แล้ว`),
 			]),
 		);
 	}

@@ -141,7 +141,7 @@ describe("follow and notify", () => {
 					shop: "แป้งนุ่ม",
 					area: "รังสิต",
 					cat: "bakery",
-					title: "ปังเนยสด",
+					desc: "มักมีปังเนยสด",
 					orig: 120,
 					price: 49,
 					qty: 3,
@@ -155,7 +155,9 @@ describe("follow and notify", () => {
 		);
 		await waitOnExecutionContext(c);
 		expect(res.status).toBe(201);
-		expect(((await res.json()) as { notified: number }).notified).toBe(1);
+		const out = (await res.json()) as { notified: number; listing: { title: string } };
+		expect(out.notified).toBe(1);
+		expect(out.listing.title).toBe("Surprise Box"); // shops list boxes, not single items
 		await vi.waitFor(() =>
 			expect(sent.some((s) => s.url.endsWith("/message/multicast"))).toBe(true),
 		);
@@ -170,6 +172,33 @@ describe("follow and notify", () => {
 			body: "{}",
 		});
 		expect(res.status).toBe(401);
+	});
+});
+
+describe("surprise box", () => {
+	it("sells every seeded listing as a Surprise Box", async () => {
+		const { results } = await DB.prepare("SELECT DISTINCT title FROM listings").all<{
+			title: string;
+		}>();
+		expect(results.map((r) => r.title)).toEqual(["Surprise Box"]);
+	});
+
+	it("shows one button per card, with follow beside the shop name", async () => {
+		const [m] = await handleEvent(ctx, text("อารีย์"));
+		const card = JSON.stringify(m);
+		expect(card.match(/"type":"button"/g)).toHaveLength(2); // one "จองเลย" per card, two cards
+		expect(card).toContain("a=follow");
+		expect(card).toContain("Surprise Box");
+	});
+
+	it("offers to follow the shop after booking", async () => {
+		const [m] = await handleEvent(ctx, pb("a=reserve&id=s2"));
+		expect(JSON.stringify(m.quickReply)).toContain("a=follow");
+	});
+
+	it("explains why the box cannot be chosen", async () => {
+		const [m] = await handleEvent(ctx, text("Surprise Box คืออะไร"));
+		expect(String(m.text)).toContain("เลือกชิ้นเองไม่ได้");
 	});
 });
 

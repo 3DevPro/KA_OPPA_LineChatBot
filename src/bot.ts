@@ -41,11 +41,8 @@ const AREA_QR = {
 };
 
 export const HELP =
-	"สวัสดีค่ะ เก็บตกช่วยหาขนมเหลือท้ายวันลด 50-70% จากร้านใกล้คุณ\n\n" +
-	"• ใกล้ฉัน: หาขนมตามย่านหรือตำแหน่ง\n" +
-	"• การจองของฉัน: ดูรหัสรับของหรือยกเลิก\n" +
-	"• ร้านโปรด: ดูของจากร้านที่ติดตาม\n" +
-	'• ถามได้เลย เช่น "เก็บตกคืออะไร" หรือ "SDGs"';
+	"สวัสดีค่ะ เก็บตกขาย Surprise Box ขนมเหลือท้ายวัน ลด 50-70% จากร้านใกล้คุณ\n\n" +
+	'กด "ใกล้ฉัน" เพื่อเริ่ม หรือถามได้เลย เช่น "Surprise Box คืออะไร"';
 
 async function onText(ctx: Ctx, userId: string, raw: string): Promise<Array<Message>> {
 	const t = raw.trim();
@@ -60,7 +57,7 @@ async function onText(ctx: Ctx, userId: string, raw: string): Promise<Array<Mess
 		if (!ls.length) {
 			return [text(`ตอนนี้ย่าน${area}ยังไม่มีของเหลือ ลองย่านอื่นดูนะคะ`, AREA_QR)];
 		}
-		return [listingCarousel(ctx.base, ls, `ขนมลดราคาย่าน${area} ${ls.length} รายการ`)];
+		return [listingCarousel(ctx.base, ls, `Surprise Box ย่าน${area} ${ls.length} ร้าน`)];
 	}
 
 	if (/การจอง|จองของฉัน|รหัสรับ/.test(t)) {
@@ -75,7 +72,7 @@ async function onText(ctx: Ctx, userId: string, raw: string): Promise<Array<Mess
 		const shops = await followedShops(ctx.db, userId);
 		if (!shops.length) {
 			return [
-				text('ยังไม่ได้ติดตามร้านไหนค่ะ กด "ติดตามร้านนี้" บนการ์ดขนม แล้วเราจะแจ้งเมื่อร้านลงของใหม่', MAIN_QR),
+				text('ยังไม่ได้ติดตามร้านไหนค่ะ กด "♡ ติดตาม" ข้างชื่อร้านบนการ์ด แล้วเราจะแจ้งเมื่อร้านลงกล่องใหม่', MAIN_QR),
 			];
 		}
 		const ls = await listingsForShops(ctx.db, shops);
@@ -108,14 +105,14 @@ async function onPostback(ctx: Ctx, userId: string, data: string): Promise<Array
 			return [text("ไม่พบรายการนี้แล้วค่ะ", MAIN_QR)];
 		}
 		if (l.qty < 1) {
-			return [text(`${l.title} หมดแล้วค่ะ`, AREA_QR)];
+			return [text(`Surprise Box ร้าน ${l.shop} หมดแล้วค่ะ`, AREA_QR)];
 		}
 		if (a === "ask") {
 			return [confirmReserve(l)];
 		}
 		const code = await reserve(ctx.db, userId, l.id);
 		if (!code) {
-			return [text(`เสียดายจัง ${l.title} เพิ่งหมดไปค่ะ`, AREA_QR)];
+			return [text(`เสียดายจัง กล่องของ ${l.shop} เพิ่งหมดไปค่ะ`, AREA_QR)];
 		}
 		return [ticket(l, code)];
 	}
@@ -134,7 +131,7 @@ async function onPostback(ctx: Ctx, userId: string, data: string): Promise<Array
 		}
 		await follow(ctx.db, userId, shop);
 		return [
-			text(`ติดตาม ${shop} แล้วค่ะ ร้านลงของใหม่เมื่อไหร่ เราจะส่งข้อความแจ้งทันที`, {
+			text(`ติดตาม ${shop} แล้วค่ะ ร้านลงกล่องใหม่เมื่อไหร่ เราจะแจ้งทันที`, {
 				items: [
 					{
 						type: "action",
@@ -177,7 +174,7 @@ export async function handleEvent(ctx: Ctx, ev: LineEvent): Promise<Array<Messag
 		if (!ls.length) {
 			return [text("ตอนนี้ยังไม่มีของเหลือในระบบค่ะ", MAIN_QR)];
 		}
-		return [listingCarousel(ctx.base, ls, `ขนมลดราคาใกล้คุณ ${ls.length} รายการ`)];
+		return [listingCarousel(ctx.base, ls, `Surprise Box ใกล้คุณ ${ls.length} ร้าน`)];
 	}
 
 	if (ev.type === "postback" && ev.postback) {
