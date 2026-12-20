@@ -4,6 +4,8 @@ LINE chatbot for **เก็บตก KepTok** (ทีม KA OPPA, Case SDGs): �
 
 Runs on Cloudflare Workers with a D1 database. The shops are fictional and no money changes hands.
 
+**Live:** add LINE **@279smimb** (https://line.me/R/ti/p/@279smimb). Webhook: `https://ka-oppa-linechatbot.gowat-web.workers.dev/webhook`. LINE provider: KA OPPA, channel ID 2013300974.
+
 ## What the bot does
 
 | User does                                        | Bot replies                                                                   |
