@@ -35,6 +35,7 @@
 				display: grid;
 				grid-template-columns: 1250px 625px 625px;
 				grid-template-rows: 843px 843px;
+				/* cards keep the 625x843 tap cells; margins stay inside them */
 			}
 
 			.hero {
@@ -145,92 +146,233 @@
 				letter-spacing: -0.04em;
 			}
 
+			/* right side: four rounded cards on the navy page, each with one big graphic */
 			.tile {
 				position: relative;
-				padding: 90px 70px;
+				margin: 14px;
+				border-radius: 56px;
+				overflow: hidden;
+				padding: 0 64px 76px;
 				display: flex;
 				flex-direction: column;
 				justify-content: flex-end;
-				border-left: 6px solid var(--ink);
-				border-top: 6px solid var(--ink);
 			}
-			.tile .ic {
+			.tile:nth-of-type(2),
+			.tile:nth-of-type(3) {
+				margin-top: 28px;
+			}
+			.tile:nth-of-type(4),
+			.tile:nth-of-type(5) {
+				margin-bottom: 28px;
+			}
+			.tile:nth-of-type(3),
+			.tile:nth-of-type(5) {
+				margin-right: 28px;
+			}
+			.tile h2 {
+				position: relative;
+				z-index: 2;
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 112px;
+				line-height: 1.12;
+				letter-spacing: -0.01em;
+			}
+			.go {
 				position: absolute;
-				top: 90px;
-				left: 70px;
-				width: 210px;
-				height: 210px;
+				z-index: 2;
+				right: 56px;
+				bottom: 78px;
+				width: 118px;
+				height: 118px;
 				border-radius: 50%;
 				display: grid;
 				place-items: center;
 			}
-			.tile .ic svg {
-				width: 116px;
-				height: 116px;
+			.go svg {
+				width: 62px;
+				height: 62px;
 			}
-			.tile h2 {
-				font-family: "Anuphan";
-				font-weight: 700;
-				font-size: 124px;
-				line-height: 1.15;
-				letter-spacing: -0.01em;
+			.art {
+				position: absolute;
+				z-index: 1;
 			}
-			.tile p {
-				font-family: "Anuphan";
-				font-weight: 500;
-				font-size: 50px;
-				margin-top: 14px;
-			}
+
+			/* การจอง: a pickup ticket tilted off the top corner */
 			.t1 {
 				background: var(--yellow);
 			}
-			.t1 .ic {
+			.t1 .go {
 				background: var(--ink);
 				color: var(--yellow);
 			}
-			.t1 p {
-				color: #5a4a00;
+			.ticket {
+				top: 70px;
+				right: -70px;
+				width: 520px;
+				height: 290px;
+				background: #fff;
+				border-radius: 34px;
+				transform: rotate(-12deg);
+				box-shadow: 0 24px 50px rgba(90, 70, 0, 0.28);
+				display: grid;
+				place-content: center;
+				-webkit-mask:
+					radial-gradient(circle 40px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+					radial-gradient(circle 40px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
 			}
+			.ticket small {
+				font-family: "Anuphan";
+				font-weight: 600;
+				font-size: 40px;
+				color: var(--ink2);
+				text-align: center;
+			}
+			.ticket b {
+				font-size: 128px;
+				font-weight: 800;
+				letter-spacing: 0.06em;
+				line-height: 1;
+				border: 6px dashed var(--ink);
+				border-radius: 22px;
+				padding: 10px 30px 18px;
+				margin-top: 8px;
+			}
+
+			/* ร้านโปรด: shop awning across the top, big heart */
 			.t2 {
 				background: #fff;
 			}
-			.t2 .ic {
-				background: #fde3e2;
+			.t2 .go {
+				background: var(--red);
+				color: #fff;
+			}
+			.awning {
+				top: 0;
+				left: 0;
+				right: 0;
+				height: 150px;
+				background: repeating-linear-gradient(90deg, var(--red) 0 98px, #fff 98px 196px);
+			}
+			.awning::after {
+				content: "";
+				position: absolute;
+				left: 0;
+				right: 0;
+				top: 150px;
+				height: 49px;
+				background:
+					radial-gradient(circle 49px at 49px 0, var(--red) 98%, #0000) 0 0 / 196px 49px repeat-x,
+					radial-gradient(circle 49px at 147px 0, #fff 98%, #0000) 0 0 / 196px 49px repeat-x;
+				filter: drop-shadow(0 6px 0 rgba(20, 32, 90, 0.08));
+			}
+			.heart {
+				top: 255px;
+				right: 60px;
+				width: 230px;
 				color: var(--red);
+				transform: rotate(10deg);
 			}
-			.t2 p {
-				color: var(--ink2);
-			}
+
+			/* SDGs: a 17-colour ring */
 			.t3 {
 				background: var(--leaf);
 				color: #fff;
 			}
-			.t3 .ic {
+			.t3 .go {
+				background: #fff;
+				color: var(--leaf);
+			}
+			.wheel {
+				top: -170px;
+				right: -170px;
+				width: 520px;
+				height: 520px;
+				border-radius: 50%;
+				background: conic-gradient(
+					#e5243b 0 6%,
+					#dda63a 0 12%,
+					#4c9f38 0 18%,
+					#c5192d 0 24%,
+					#ff3a21 0 30%,
+					#26bde2 0 36%,
+					#fcc30b 0 42%,
+					#a21942 0 48%,
+					#fd6925 0 54%,
+					#dd1367 0 60%,
+					#fd9d24 0 66%,
+					#bf8b2e 0 72%,
+					#3f7e44 0 78%,
+					#0a97d9 0 84%,
+					#56c02b 0 90%,
+					#00689d 0 95%,
+					#19486a 0 100%
+				);
+				-webkit-mask: radial-gradient(circle, #0000 52%, #000 53%);
+			}
+			.t3 .tag {
+				position: relative;
+				z-index: 2;
+				align-self: flex-start;
+				margin-bottom: 26px;
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 46px;
 				background: rgba(255, 255, 255, 0.16);
-				color: #fff;
+				border-radius: 999px;
+				padding: 12px 34px;
 			}
-			.t3 p {
-				color: #d4efe0;
-			}
+
+			/* วิธีใช้: three steps on a dashed path */
 			.t4 {
-				background: var(--mist);
-			}
-			.t4 .ic {
-				background: var(--ink);
+				background: #2b3a86;
 				color: #fff;
 			}
-			.t4 p {
-				color: var(--ink2);
+			.t4 .go {
+				background: var(--yellow);
+				color: var(--ink);
 			}
-			.num {
+			.steps {
+				top: 200px;
+				left: 64px;
+				right: 64px;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+			.steps::before {
+				content: "";
 				position: absolute;
-				top: 96px;
-				right: 70px;
+				left: 60px;
+				right: 60px;
+				top: 64px;
+				border-top: 8px dashed rgba(255, 255, 255, 0.45);
+			}
+			.steps span {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 22px;
+				font-family: "Anuphan";
+				font-weight: 600;
+				font-size: 48px;
+			}
+			.steps i {
+				position: relative;
+				width: 128px;
+				height: 128px;
+				border-radius: 50%;
+				background: #fff;
+				color: var(--ink);
+				display: grid;
+				place-items: center;
+				font-style: normal;
 				font-weight: 800;
-				font-size: 150px;
-				line-height: 1;
-				letter-spacing: -0.05em;
-				opacity: 0.9;
+				font-size: 76px;
+			}
+			.steps span:last-child i {
+				background: var(--yellow);
 			}
 		</style>
 	</head>
@@ -261,65 +403,76 @@
 		</section>
 
 		<section class="tile t1">
-			<div class="ic">
+			<div class="art ticket"><small>รหัสรับของ</small><b>BK7Q</b></div>
+			<h2>การจอง<br />ของฉัน</h2>
+			<div class="go">
 				<svg
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2.2"
+					stroke-width="3"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				>
-					<path
-						d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"
-					/>
-					<path d="M13 5v2M13 17v2M13 11v2" />
+					<path d="M5 12h14M13 6l6 6-6 6" />
 				</svg>
 			</div>
-			<h2>การจอง<br />ของฉัน</h2>
 		</section>
 		<section class="tile t2">
-			<div class="ic">
-				<svg viewBox="0 0 24 24" fill="currentColor">
-					<path
-						d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z"
-					/>
+			<div class="art awning"></div>
+			<svg class="art heart" viewBox="0 0 24 24" fill="currentColor">
+				<path
+					d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z"
+				/>
+			</svg>
+			<h2>ร้าน<br />โปรด</h2>
+			<div class="go">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="3"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M5 12h14M13 6l6 6-6 6" />
 				</svg>
 			</div>
-			<h2>ร้าน<br />โปรด</h2>
 		</section>
 		<section class="tile t3">
-			<div class="ic">
+			<div class="art wheel"></div>
+			<span class="tag">ลดขยะอาหาร</span>
+			<h2>SDGs</h2>
+			<div class="go">
 				<svg
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2.2"
+					stroke-width="3"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				>
-					<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" />
-					<path d="M2 21c0-3 1.9-5.4 5.2-6C9.6 14.5 12 13 13 12" />
+					<path d="M5 12h14M13 6l6 6-6 6" />
 				</svg>
 			</div>
-			<h2>SDGs</h2>
 		</section>
 		<section class="tile t4">
-			<div class="ic">
+			<div class="art steps">
+				<span><i>1</i>หา</span><span><i>2</i>จอง</span><span><i>3</i>รับ</span>
+			</div>
+			<h2>วิธีใช้</h2>
+			<div class="go">
 				<svg
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2.2"
+					stroke-width="3"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				>
-					<circle cx="12" cy="12" r="10" />
-					<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
-					<path d="M12 17h.01" />
+					<path d="M5 12h14M13 6l6 6-6 6" />
 				</svg>
 			</div>
-			<h2>วิธีใช้</h2>
 		</section>
 	</body>
 </html>
