@@ -1,5 +1,5 @@
 // One-time LINE channel setup: points the webhook at the deployed Worker, tests it,
-// and installs the 4-tile rich menu (assets/richmenu.png) as the default for every user.
+// and installs the rich menu (assets/richmenu.jpg) as the default for every user.
 //
 //   node scripts/line-setup.mjs https://<worker>.workers.dev
 //
@@ -54,24 +54,32 @@ for (const m of richmenus.filter((m) => m.name === "keptok-main")) {
 	await api("DELETE", `${BOT}/richmenu/${m.richMenuId}`);
 }
 
+// Large menu, drawn by design/richmenu.html (render with scripts/render-richmenu.mjs).
+// Left hero 1250x1686, then a 2x2 grid of 625x843 tiles. Each tap sends the text to the bot.
 const W = 2500;
-const H = 843;
-const labels = ["ใกล้ฉัน", "การจองของฉัน", "ร้านโปรด", "ช่วยเหลือ"];
+const H = 1686;
+const area = (x, y, width, height, text) => ({
+	bounds: { x, y, width, height },
+	action: { type: "message", label: text, text },
+});
 const { richMenuId } = await api("POST", `${BOT}/richmenu`, {
 	size: { width: W, height: H },
 	selected: true,
 	name: "keptok-main",
 	chatBarText: "เมนูเก็บตก",
-	areas: labels.map((text, i) => ({
-		bounds: { x: i * 625, y: 0, width: 625, height: H },
-		action: { type: "message", label: text, text },
-	})),
+	areas: [
+		area(0, 0, 1250, 1686, "ใกล้ฉัน"),
+		area(1250, 0, 625, 843, "การจองของฉัน"),
+		area(1875, 0, 625, 843, "ร้านโปรด"),
+		area(1250, 843, 625, 843, "SDGs"),
+		area(1875, 843, 625, 843, "วิธีใช้"),
+	],
 });
 await api(
 	"POST",
 	`https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
-	readFileSync(new URL("../assets/richmenu.png", import.meta.url)),
-	"image/png",
+	readFileSync(new URL("../assets/richmenu.jpg", import.meta.url)),
+	"image/jpeg",
 );
 await api("POST", `${BOT}/user/all/richmenu/${richMenuId}`);
 console.log("rich menu installed:", richMenuId);

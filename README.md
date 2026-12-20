@@ -29,7 +29,8 @@ src/flex.ts       Flex Message cards
 src/faq.ts        keyword answers
 migrations/       schema and the 8 demo shops
 public/img/       card photos (Wikimedia Commons, credits in the KepTok web repo)
-assets/richmenu.png, scripts/make-richmenu-image.py   the 4-tile menu under the chat
+design/richmenu.html     the rich menu design (2500x1686); scripts/render-richmenu.mjs renders it to assets/richmenu.jpg
+assets/logo.png          LINE profile image (scripts/make-logo.py)
 scripts/line-setup.mjs   sets the webhook URL, tests it, installs the rich menu
 test/             Vitest in the Workers runtime with a local D1
 ```

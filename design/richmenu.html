@@ -1,0 +1,325 @@
+<!doctype html>
+<!-- KepTok rich menu, 2500x1686 (LINE "large"). Render: node scripts/render-richmenu.mjs
+     Tap areas live in scripts/line-setup.mjs and must match this grid:
+     left hero 0-1250 x 0-1686 | right 2x2 tiles of 625x843 starting at x=1250. -->
+<html lang="th">
+	<head>
+		<meta charset="UTF-8" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700..800&display=block"
+			rel="stylesheet"
+		/>
+		<style>
+			:root {
+				--ink: #14205a;
+				--ink2: #4b5375;
+				--yellow: #ffd43b;
+				--red: #e0322f;
+				--mist: #f3f4f7;
+				--leaf: #1f7a4d;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			html,
+			body {
+				width: 2500px;
+				height: 1686px;
+				overflow: hidden;
+			}
+			body {
+				font-family: "Bricolage Grotesque", "Anuphan", sans-serif;
+				color: var(--ink);
+				background: var(--ink);
+				display: grid;
+				grid-template-columns: 1250px 625px 625px;
+				grid-template-rows: 843px 843px;
+			}
+
+			.hero {
+				grid-row: span 2;
+				position: relative;
+				overflow: hidden;
+				color: #fff;
+				padding: 110px 100px;
+				display: flex;
+				flex-direction: column;
+			}
+			.hero img {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+			.hero::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(
+					180deg,
+					rgba(20, 32, 90, 0.92) 0%,
+					rgba(20, 32, 90, 0.55) 45%,
+					rgba(20, 32, 90, 0.15) 100%
+				);
+			}
+			.hero > *:not(img):not(.sticker) {
+				position: relative;
+				z-index: 1;
+			}
+			.hero .sticker {
+				z-index: 2;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 26px;
+				font-size: 76px;
+				font-weight: 800;
+				letter-spacing: -0.03em;
+			}
+			.brand svg {
+				width: 92px;
+				height: 92px;
+			}
+			.hero h1 {
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 176px;
+				line-height: 1.12;
+				margin-top: 110px;
+				letter-spacing: -0.01em;
+			}
+			.hero p {
+				font-family: "Anuphan";
+				font-weight: 500;
+				font-size: 62px;
+				margin-top: 30px;
+				color: #e5e8f5;
+			}
+			.cta {
+				margin-top: auto;
+				align-self: flex-start;
+				display: inline-flex;
+				align-items: center;
+				gap: 28px;
+				background: var(--yellow);
+				color: var(--ink);
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 72px;
+				padding: 36px 64px 36px 52px;
+				border-radius: 999px;
+				box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+			}
+			.cta svg {
+				width: 78px;
+				height: 78px;
+			}
+			.sticker {
+				position: absolute;
+				right: 90px;
+				top: 960px;
+				width: 340px;
+				height: 340px;
+				border-radius: 50%;
+				background: var(--red);
+				color: #fff;
+				display: grid;
+				place-content: center;
+				text-align: center;
+				transform: rotate(-10deg);
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+			}
+			.sticker small {
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 58px;
+				line-height: 1;
+			}
+			.sticker b {
+				font-size: 120px;
+				font-weight: 800;
+				line-height: 1;
+				letter-spacing: -0.04em;
+			}
+
+			.tile {
+				position: relative;
+				padding: 90px 70px;
+				display: flex;
+				flex-direction: column;
+				justify-content: flex-end;
+				border-left: 6px solid var(--ink);
+				border-top: 6px solid var(--ink);
+			}
+			.tile .ic {
+				position: absolute;
+				top: 90px;
+				left: 70px;
+				width: 210px;
+				height: 210px;
+				border-radius: 50%;
+				display: grid;
+				place-items: center;
+			}
+			.tile .ic svg {
+				width: 116px;
+				height: 116px;
+			}
+			.tile h2 {
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 124px;
+				line-height: 1.15;
+				letter-spacing: -0.01em;
+			}
+			.tile p {
+				font-family: "Anuphan";
+				font-weight: 500;
+				font-size: 50px;
+				margin-top: 14px;
+			}
+			.t1 {
+				background: var(--yellow);
+			}
+			.t1 .ic {
+				background: var(--ink);
+				color: var(--yellow);
+			}
+			.t1 p {
+				color: #5a4a00;
+			}
+			.t2 {
+				background: #fff;
+			}
+			.t2 .ic {
+				background: #fde3e2;
+				color: var(--red);
+			}
+			.t2 p {
+				color: var(--ink2);
+			}
+			.t3 {
+				background: var(--leaf);
+				color: #fff;
+			}
+			.t3 .ic {
+				background: rgba(255, 255, 255, 0.16);
+				color: #fff;
+			}
+			.t3 p {
+				color: #d4efe0;
+			}
+			.t4 {
+				background: var(--mist);
+			}
+			.t4 .ic {
+				background: var(--ink);
+				color: #fff;
+			}
+			.t4 p {
+				color: var(--ink2);
+			}
+			.num {
+				position: absolute;
+				top: 96px;
+				right: 70px;
+				font-weight: 800;
+				font-size: 150px;
+				line-height: 1;
+				letter-spacing: -0.05em;
+				opacity: 0.9;
+			}
+		</style>
+	</head>
+	<body>
+		<section class="hero">
+			<img src="../public/img/croissant.jpg" alt="" />
+			<div class="brand">
+				<svg viewBox="0 0 32 32">
+					<rect x="2" y="7" width="22" height="22" rx="6" fill="#fff" />
+					<circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b" /></svg
+				>KepTok
+			</div>
+			<h1>ขนมดีๆ<br />ก่อนร้านปิด</h1>
+			<div class="sticker"><small>ลดถึง</small><b>70%</b></div>
+			<div class="cta">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.4"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+					<circle cx="12" cy="10" r="3" /></svg
+				>หาขนมใกล้ฉัน
+			</div>
+		</section>
+
+		<section class="tile t1">
+			<div class="ic">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path
+						d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"
+					/>
+					<path d="M13 5v2M13 17v2M13 11v2" />
+				</svg>
+			</div>
+			<h2>การจอง<br />ของฉัน</h2>
+		</section>
+		<section class="tile t2">
+			<div class="ic">
+				<svg viewBox="0 0 24 24" fill="currentColor">
+					<path
+						d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z"
+					/>
+				</svg>
+			</div>
+			<h2>ร้าน<br />โปรด</h2>
+		</section>
+		<section class="tile t3">
+			<div class="ic">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" />
+					<path d="M2 21c0-3 1.9-5.4 5.2-6C9.6 14.5 12 13 13 12" />
+				</svg>
+			</div>
+			<h2>SDGs</h2>
+		</section>
+		<section class="tile t4">
+			<div class="ic">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<circle cx="12" cy="12" r="10" />
+					<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+					<path d="M12 17h.01" />
+				</svg>
+			</div>
+			<h2>วิธีใช้</h2>
+		</section>
+	</body>
+</html>
