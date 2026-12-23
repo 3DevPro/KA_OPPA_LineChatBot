@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Phone mocks for the LINE slide. #m = menu and area, #a = book, #b = pickup code and new-box alert. Copy matches the bot's real replies. -->
+<html lang="th"><head><meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700..800&display=block" rel="stylesheet" />
+<style>
+:root{--ink:#14205a;--ink2:#4b5375;--red:#e0322f;--leaf:#1f7a4d}
+*{box-sizing:border-box;margin:0}
+html,body{width:480px;height:920px;background:transparent;font-family:"Anuphan",sans-serif;color:var(--ink)}
+.phone{position:absolute;inset:6px;border-radius:58px;background:var(--ink);padding:12px;display:none}
+body.m .pm,body.a .pa,body.b .pb{display:block}
+.screen{height:100%;border-radius:47px;overflow:hidden;background:#8fa6c9;display:flex;flex-direction:column}
+.bar{background:#fff;padding:20px 28px 14px;display:flex;align-items:center;gap:14px;font-weight:700;font-size:28px}
+.bar svg{width:40px;height:40px}
+.chat{flex:1;padding:18px;display:flex;flex-direction:column;gap:14px}
+.me{align-self:flex-end;background:#8de055;border-radius:22px;padding:8px 20px;font-size:26px;font-weight:600}
+.bot{align-self:flex-start;background:#fff;border-radius:22px;overflow:hidden;font-size:25px;line-height:1.4;font-weight:500}
+.pad{padding:16px 20px}
+.card{width:350px}
+.hero{position:relative;height:150px;background:url(../../public/img/sourdough.jpg) center/cover}
+.pill{position:absolute;top:10px;padding:2px 14px;border-radius:20px;font-weight:700;font-size:20px}
+.off{left:10px;background:var(--red);color:#fff}.left{right:10px;background:#fff}
+.shop{font-weight:700;font-size:28px;line-height:1.25}.sub{font-size:22px;color:var(--ink2)}
+.price{font-family:"Bricolage Grotesque";font-weight:800;font-size:44px;line-height:1.2}
+.price s{font-family:"Anuphan";font-weight:500;font-size:24px;color:var(--ink2);margin-left:8px}
+.leaf{color:var(--leaf);font-weight:700}
+.btn{margin:0 16px 16px;background:var(--ink);color:#fff;text-align:center;border-radius:12px;padding:8px;font-weight:700;font-size:26px}
+.two{display:flex;border-top:1px solid #dfe3ee;text-align:center;font-weight:700}.two span{flex:1;padding:10px}.two span+span{border-left:1px solid #dfe3ee;color:var(--ink2)}
+.code{font-weight:700;font-size:84px;line-height:1.15;letter-spacing:.04em}
+hr{border:0;border-top:2px solid #dfe3ee;margin:10px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chips span{background:#fff;border-radius:30px;padding:6px 18px;font-weight:700;font-size:24px}
+.menu{height:300px;background:url(../../assets/richmenu.jpg) center/cover}
+</style></head><body>
+<div class="phone pm"><div class="screen">
+<div class="bar"><svg viewBox="0 0 32 32"><rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a"/><circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b"/></svg>KepTok</div>
+<div class="chat"><div class="me">ใกล้ฉัน</div>
+<div class="bot"><div class="pad">เลือกย่าน หรือส่งตำแหน่งเพื่อดูร้านที่ใกล้ที่สุด</div></div>
+<div class="chips"><span>ส่งตำแหน่ง</span><span>อารีย์</span><span>สามย่าน</span><span>บางรัก</span><span>รังสิต</span></div>
+</div><div class="menu"></div></div></div>
+<div class="phone pa"><div class="screen">
+<div class="bar"><svg viewBox="0 0 32 32"><rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a"/><circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b"/></svg>KepTok</div>
+<div class="chat"><div class="me">อารีย์</div>
+<div class="bot card"><div class="hero"><span class="pill off">ราคาลด</span><span class="pill left">เหลือ 2 กล่อง</span></div>
+<div class="pad"><div class="shop">Dough &amp; Co.</div><div class="sub">Surprise Box</div><div class="price">฿129<s>฿320</s></div><div class="leaf">รับ 19:00-20:00</div></div><div class="btn">จองเลย</div></div>
+<div class="bot"><div class="pad">จอง Surprise Box ร้าน Dough &amp; Co.<br>฿129 (ราคาปกติ ฿320)<br>รับ 19:00-20:00</div><div class="two"><span>ยืนยัน</span><span>ยกเลิก</span></div></div>
+</div></div></div>
+<div class="phone pb"><div class="screen">
+<div class="bar"><svg viewBox="0 0 32 32"><rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a"/><circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b"/></svg>KepTok</div>
+<div class="chat"><div class="me">ยืนยันการจอง</div>
+<div class="bot card"><div class="pad"><div class="leaf">รหัสรับของ</div><div class="code">BA4T</div><hr><div class="shop">Dough &amp; Co.</div><div>Surprise Box ฿129</div><div>รับ 19:00-20:00</div></div></div>
+<div class="bot"><div class="pad">ติดตาม Dough &amp; Co. แล้วค่ะ ร้านลงกล่องใหม่เมื่อไหร่ เราจะแจ้งทันที</div></div>
+<div class="bot"><div class="pad"><b>Dough &amp; Co. ลง Surprise Box แล้ว 5 กล่อง</b> รับ 19:00-20:00</div></div>
+</div></div></div>
+<script>document.body.className=location.hash.slice(1)||"a"</script>
+</body></html>

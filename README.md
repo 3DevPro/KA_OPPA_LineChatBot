@@ -1,8 +1,8 @@
 # KA_OPPA_LineChatBot
 
-LINE chatbot for **เก็บตก KepTok** (ทีม KA OPPA, Case SDGs): จอง Surprise Box ขนมเหลือท้ายวันลด 50-70% จากร้านใกล้บ้านผ่านแชท และรับแจ้งเตือนเมื่อร้านที่ติดตามลงกล่องใหม่
+LINE chatbot for **เก็บตก KepTok** (ทีม KA OPPA, Case SDGs): จอง Surprise Box ขนมเหลือท้ายวันในราคาที่ลดจากปกติ จากร้านใกล้บ้านผ่านแชท และรับแจ้งเตือนเมื่อร้านที่ติดตามลงกล่องใหม่
 
-Every listing is one shop's **Surprise Box**: the shop packs whatever is left that day, and buyers cannot pick items. This moves slow sellers too, and nobody skips the full-price item to wait for its discount. `orig` is the box's value at normal prices.
+Every listing is one shop's **Surprise Box**: the shop packs whatever is left that day, and buyers cannot pick items. This moves slow sellers too, and nobody skips the full-price item to wait for its discount. `orig` is the box's value at normal prices. Each shop sets its own `price`; the only rule is that it is below `orig`, so no copy promises a fixed discount.
 
 Runs on Cloudflare Workers with a D1 database. The shops are fictional and no money changes hands.
 

@@ -41,7 +41,7 @@ const AREA_QR = {
 };
 
 export const HELP =
-	"สวัสดีค่ะ เก็บตกขาย Surprise Box ขนมเหลือท้ายวัน ลด 50-70% จากร้านใกล้คุณ\n\n" +
+	"สวัสดีค่ะ เก็บตกขาย Surprise Box ขนมเหลือท้ายวันจากร้านใกล้คุณ ในราคาที่ลดจากปกติ แต่ละร้านกำหนดส่วนลดเอง\n\n" +
 	'กด "ใกล้ฉัน" เพื่อเริ่ม หรือถามได้เลย เช่น "Surprise Box คืออะไร"';
 
 async function onText(ctx: Ctx, userId: string, raw: string): Promise<Array<Message>> {

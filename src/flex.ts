@@ -7,7 +7,6 @@ const INK2 = "#4B5375";
 const RED = "#E0322F";
 const LEAF = "#1F7A4D";
 
-const pct = (l: Listing) => Math.round((1 - l.price / l.orig) * 100);
 const img = (base: string, l: Listing) => `${base}/img/${l.img}.jpg`;
 
 export const postback = (label: string, data: string, displayText?: string) => ({
@@ -52,7 +51,7 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 					aspectRatio: "20:13",
 					aspectMode: "cover",
 				},
-				badge(`-${pct(l)}%`, RED, "#FFFFFF", "start"),
+				badge("ราคาลด", RED, "#FFFFFF", "start"),
 				badge(`เหลือ ${l.qty} กล่อง`, "#FFFFFF", l.qty <= 2 ? RED : INK, "end"),
 			],
 		},
@@ -157,7 +156,7 @@ export function confirmReserve(l: Listing): Message {
 		altText: `ยืนยันจอง ${l.title}`,
 		template: {
 			type: "confirm",
-			text: `จอง Surprise Box ร้าน ${l.shop}\n฿${l.price} (มูลค่า ฿${l.orig})\nรับ ${l.pick_from}-${l.pick_to}`.slice(
+			text: `จอง Surprise Box ร้าน ${l.shop}\n฿${l.price} (ราคาปกติ ฿${l.orig})\nรับ ${l.pick_from}-${l.pick_to}`.slice(
 				0,
 				240,
 			),

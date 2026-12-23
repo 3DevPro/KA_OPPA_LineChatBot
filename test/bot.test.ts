@@ -203,6 +203,23 @@ describe("surprise box", () => {
 });
 
 describe("faq", () => {
+	it("never promises a fixed discount", async () => {
+		for (const q of ["สวัสดี", "Surprise Box คืออะไร", "เก็บตกคืออะไร", "ร้านลดกี่เปอร์เซ็นต์", "วิธีใช้"]) {
+			const [m] = await handleEvent(ctx, text(q));
+			expect(String(m.text)).toContain("ปกติ");
+			expect(String(m.text)).not.toContain("%");
+		}
+		const [cards] = await handleEvent(ctx, text("อารีย์"));
+		expect(JSON.stringify(cards)).toContain("ราคาลด");
+		expect(JSON.stringify(cards)).not.toMatch(/-\d+%/);
+	});
+
+	it("explains the shop and customer flows separately", async () => {
+		const [m] = await handleEvent(ctx, text("วิธีใช้"));
+		expect(String(m.text)).toContain("Flow ของลูกค้า");
+		expect(String(m.text)).toContain("Flow ของร้านค้า");
+	});
+
 	it("answers SDG questions", async () => {
 		const [m] = await handleEvent(ctx, text("เก็บตกเกี่ยวกับ SDG ยังไง"));
 		expect(String(m.text)).toContain("SDG 12");

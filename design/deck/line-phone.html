@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Phone mock of the LINE chat for the pitch deck. Render: see scripts/render-deck.sh -->
+<html lang="th"><head><meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700..800&display=block" rel="stylesheet" />
+<style>
+:root{--ink:#14205a;--ink2:#4b5375;--red:#e0322f;--leaf:#1f7a4d}
+*{box-sizing:border-box;margin:0}
+html,body{width:520px;height:1000px;background:#f6f3ec;font-family:"Anuphan",sans-serif}
+.phone{position:absolute;inset:10px;border-radius:64px;background:var(--ink);padding:14px;box-shadow:0 30px 60px rgba(20,32,90,.25)}
+.screen{height:100%;border-radius:52px;overflow:hidden;background:#8fa6c9;display:flex;flex-direction:column}
+.bar{background:#fff;padding:22px 28px 16px;display:flex;align-items:center;gap:14px;font-weight:700;color:var(--ink);font-size:24px}
+.bar svg{width:40px;height:40px}
+.chat{flex:1;padding:18px 18px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.bubble{align-self:flex-start;background:#fff;border-radius:22px;padding:12px 18px;font-size:19px;color:var(--ink);font-weight:500}
+.cards{display:flex;gap:12px}
+.card{flex:0 0 300px;background:#fff;border-radius:20px;overflow:hidden}
+.hero{position:relative;height:190px;background:url(../../public/img/croissant.jpg) center/cover}
+.card.b .hero{background-image:url(../../public/img/sourdough.jpg)}
+.pill{position:absolute;top:10px;padding:3px 12px;border-radius:20px;font-weight:700;font-size:16px}
+.off{left:10px;background:var(--red);color:#fff}.left{right:10px;background:#fff;color:var(--ink)}
+.body{padding:14px 16px 6px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.shop{font-weight:700;font-size:21px;color:var(--ink)}.fol{font-size:15px;color:var(--ink2)}
+.sb{font-size:15px;color:var(--ink2);margin-top:2px}
+.price{margin-top:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:34px;color:var(--ink)}
+.price s{font-family:"Anuphan";font-weight:500;font-size:17px;color:var(--ink2);margin-left:6px}
+.meta{font-size:15px;color:var(--leaf);font-weight:600}.meta span{float:right;color:var(--ink2);font-weight:500}
+.btn{margin:12px 16px 16px;background:var(--ink);color:#fff;text-align:center;border-radius:10px;padding:9px;font-weight:700;font-size:18px}
+.menu{height:320px;background:url(../../assets/richmenu.jpg) center/cover}
+</style></head><body>
+<div class="phone"><div class="screen">
+<div class="bar"><svg viewBox="0 0 32 32"><rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a"/><circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b"/></svg>KepTok</div>
+<div class="chat">
+<div class="bubble">Surprise Box ย่านอารีย์</div>
+<div class="cards">
+<div class="card"><div class="hero"><span class="pill off">ราคาลด</span><span class="pill left">เหลือ 4 กล่อง</span></div>
+<div class="body"><div class="row"><span class="shop">บ้านอบอุ่น เบเกอรี่</span><span class="fol">ติดตาม</span></div><div class="sb">Surprise Box</div>
+<div class="price">฿99<s>฿300</s></div><div class="meta">รับ 19:30-20:30<span>อารีย์</span></div></div><div class="btn">จองเลย</div></div>
+<div class="card b"><div class="hero"><span class="pill off">ราคาลด</span><span class="pill left">เหลือ 2 กล่อง</span></div>
+<div class="body"><div class="row"><span class="shop">Dough &amp; Co.</span><span class="fol">ติดตาม</span></div><div class="sb">Surprise Box</div>
+<div class="price">฿129<s>฿320</s></div><div class="meta">รับ 19:00-20:00<span>อารีย์</span></div></div><div class="btn">จองเลย</div></div>
+</div></div>
+<div class="menu"></div>
+</div></div>
+</body></html>
