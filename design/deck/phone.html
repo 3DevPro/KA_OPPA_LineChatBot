@@ -61,6 +61,154 @@
 				gap: 12px;
 				overflow: hidden;
 			}
+			/* Tall phones hold a whole conversation above the menu. */
+			.tall,
+			.tall body {
+				height: 1114px;
+			}
+			/* Tall phones look like LINE on an iPhone: system font, status bar, chat header, avatar, times. */
+			.tall body {
+				font-family: "Helvetica Neue", "Thonburi", sans-serif;
+				color: #111;
+			}
+			.tall .phone {
+				inset: 4px;
+				border-radius: 74px;
+				background: #0b0b0d;
+				padding: 13px;
+				box-shadow: inset 0 0 0 3px #55565c;
+			}
+			.tall .screen {
+				border-radius: 60px;
+				background: #8cabd8;
+			}
+			.tall .bar,
+			.ios {
+				display: none;
+			}
+			.tall .ios {
+				display: block;
+				flex-shrink: 0;
+				background: #fff;
+			}
+			.status {
+				position: relative;
+				height: 58px;
+				padding: 6px 30px 0 46px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				font-weight: 600;
+				font-size: 20px;
+			}
+			.island {
+				position: absolute;
+				left: 50%;
+				top: 13px;
+				width: 126px;
+				height: 35px;
+				margin-left: -63px;
+				border-radius: 20px;
+				background: #000;
+			}
+			.nav {
+				height: 52px;
+				padding: 0 18px 4px 12px;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-weight: 600;
+				font-size: 21px;
+			}
+			.nav span {
+				flex: 1;
+			}
+			.tall svg {
+				display: block;
+				fill: none;
+				stroke: #111;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			.tall .chat {
+				zoom: 0.775;
+				padding: 14px 14px 14px 12px;
+				gap: 11px;
+				justify-content: flex-end;
+			}
+			.line {
+				display: flex;
+				align-items: flex-end;
+				gap: 7px;
+			}
+			.line.mine {
+				justify-content: flex-end;
+			}
+			.line .avatar {
+				align-self: flex-start;
+				flex: none;
+				width: 46px;
+				height: 46px;
+				border-radius: 50%;
+				background: #fff;
+				display: grid;
+				place-items: center;
+			}
+			.line .avatar svg {
+				width: 28px;
+				stroke: none;
+			}
+			.line .who {
+				font-size: 16px;
+				color: #26344f;
+				margin-bottom: 4px;
+			}
+			.line time {
+				font-size: 14.5px;
+				line-height: 1.25;
+				color: #33466a;
+				text-align: right;
+				white-space: pre;
+			}
+			.tall .me,
+			.tall .bot {
+				font-weight: 400;
+				border-radius: 24px;
+				padding: 8px 18px;
+			}
+			.tall .bubble {
+				border-radius: 20px;
+			}
+			.tall .menu {
+				margin: 0;
+			}
+			.tall .menubar {
+				flex-shrink: 0;
+				height: 66px;
+				padding: 0 20px 20px;
+				background: #fff;
+				display: flex;
+				align-items: center;
+				font-size: 18px;
+				position: relative;
+			}
+			.menubar b {
+				flex: 1;
+				text-align: center;
+				font-weight: 500;
+				margin-right: 28px;
+			}
+			.menubar i {
+				position: absolute;
+				left: 50%;
+				bottom: 8px;
+				width: 150px;
+				height: 5px;
+				margin-left: -75px;
+				border-radius: 3px;
+				background: #111;
+			}
 			.chat > * {
 				flex-shrink: 0;
 			}
@@ -109,7 +257,8 @@
 				font-size: 23px;
 			}
 			.menu {
-				height: 292px;
+				/* The menu artwork is 2500x1686; keep its ratio so no tile is cut. */
+				aspect-ratio: 2500 / 1686;
 				margin-top: auto;
 				background-size: cover;
 				flex-shrink: 0;
@@ -119,6 +268,46 @@
 	<body>
 		<div class="phone">
 			<div class="screen">
+				<div class="ios">
+					<div class="status">
+						17:03
+						<div class="island"></div>
+						<svg width="82" height="20" viewBox="0 0 82 20">
+							<g fill="#111" stroke="none">
+								<rect x="0" y="12" width="4" height="6" rx="1" />
+								<rect x="6" y="9" width="4" height="9" rx="1" />
+								<rect x="12" y="6" width="4" height="12" rx="1" />
+								<rect x="18" y="2" width="4" height="16" rx="1" />
+								<rect x="55" y="5" width="18" height="10" rx="2.5" />
+								<rect x="79" y="7.5" width="2" height="5" rx="1" />
+							</g>
+							<path
+								d="M28.5 8a12 12 0 0 1 16 0M32 12a7 7 0 0 1 9 0M36.5 16h.01"
+								stroke-width="2.6"
+							/>
+							<rect
+								x="52.5"
+								y="2.5"
+								width="24"
+								height="15"
+								rx="4.5"
+								stroke="#8d8d92"
+								stroke-width="1.3"
+							/>
+						</svg>
+					</div>
+					<div class="nav">
+						<svg width="26" height="26" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" /></svg>
+						<span>KepTok</span>
+						<svg width="25" height="25" viewBox="0 0 24 24">
+							<circle cx="10.5" cy="10.5" r="6.5" />
+							<path d="M15.5 15.5L21 21" />
+						</svg>
+						<svg width="27" height="27" viewBox="0 0 24 24">
+							<path d="M4 6h16M4 12h16M4 18h16" />
+						</svg>
+					</div>
+				</div>
 				<div class="bar">
 					<svg viewBox="0 0 32 32">
 						<rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a" />
@@ -202,21 +391,51 @@
 				}
 				return e;
 			}
+			document.documentElement.classList.toggle("tall", location.hash !== "#overview");
 			const chat = document.querySelector(".chat");
+			const tall = document.documentElement.classList.contains("tall");
+			const LOGO =
+				'<svg viewBox="0 0 32 32"><rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a"/><circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b"/></svg>';
+			let minute = 0;
+			/** Adds a message; tall phones wrap it the way LINE does, with sender and time. */
+			function post(e, mine) {
+				if (!tall) return chat.append(e);
+				if (mine) minute++;
+				const line = el(mine ? "line mine" : "line");
+				const time = document.createElement("time");
+				time.textContent = `${mine ? "อ่านแล้ว\n" : ""}17:0${minute}`;
+				if (mine) line.append(time, e);
+				else {
+					const avatar = el("avatar");
+					avatar.innerHTML = LOGO;
+					const body = el("v", { alignItems: "flex-start" });
+					const who = el("who");
+					who.textContent = "KepTok";
+					body.append(who, e);
+					line.append(avatar, body, time);
+				}
+				chat.append(line);
+			}
 			for (const m of window.PHONES[location.hash.slice(1)]) {
 				if (m.type === "menu") {
 					const e = el("menu", { backgroundImage: `url(../../assets/richmenu-${m.mode}.jpg)` });
 					document.querySelector(".screen").append(e);
+					if (tall) {
+						const bar = el("menubar");
+						bar.innerHTML =
+							'<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M8 14.5h8"/></svg><b>เมนู ▾</b><i></i>';
+						document.querySelector(".screen").append(bar);
+					}
 				} else if (m.type === "flex") {
 					const row = el("carousel");
 					row.append(
 						...(m.contents.type === "carousel" ? m.contents.contents : [m.contents]).map(bubble),
 					);
-					chat.append(row);
+					post(row);
 				} else {
 					const e = el(m.type === "me" ? "me" : "bot");
 					e.textContent = m.text;
-					chat.append(e);
+					post(e, m.type === "me");
 				}
 			}
 			document.title = `${chat.scrollHeight}/${chat.clientHeight}`;

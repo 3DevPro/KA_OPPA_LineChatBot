@@ -78,11 +78,12 @@ const paid = await rider.say(code);
 const income = await rider.say("รายได้");
 
 const me = (text) => ({ type: "me", text });
+const menu = (mode) => ({ type: "menu", mode });
 const phones = {
-	customer: [me("จองเลย"), ...method, me("ให้ไรเดอร์ส่ง"), ...booked],
-	shop: [me("ปิดชื่อร้าน"), ...review, me("บริจาค 3 กล่อง"), ...donated.slice(0, 1)],
-	rider: [me("งานส่ง"), ...jobs, me(code), ...paid, me("รายได้"), ...income],
-	overview: [me("ใน มธ."), ...area, { type: "menu", mode: "customer" }],
+	customer: [me("จองเลย"), ...method, me("ยืนยันการจอง"), ...booked, menu("customer")],
+	shop: [me("ปิดชื่อร้าน"), ...review, me("จุดรับตัวอย่าง A"), ...donated.slice(0, 1), menu("shop")],
+	rider: [me("งานส่ง"), ...jobs, me(code), ...paid, me("รายได้"), ...income, menu("rider")],
+	overview: [me("ใน มธ."), ...area, menu("customer")],
 };
 writeFileSync(
 	`${root}design/deck/replies.js`,
@@ -90,5 +91,11 @@ writeFileSync(
 );
 mkdirSync(`${root}design/deck/out`, { recursive: true });
 for (const name of Object.keys(phones)) {
-	screenshot(`design/deck/phone.html#${name}`, `design/deck/out/${name}.png`, 480, 920, 2);
+	screenshot(
+		`design/deck/phone.html#${name}`,
+		`design/deck/out/${name}.png`,
+		480,
+		name === "overview" ? 920 : 1114,
+		2,
+	);
 }
