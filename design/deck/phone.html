@@ -1,0 +1,225 @@
+<!doctype html>
+<!-- Draws LINE messages (design/deck/replies.js, written by scripts/render-deck.mjs) in a phone.
+     Covers the Flex features src/flex.ts uses. -->
+<html lang="th">
+	<head>
+		<meta charset="UTF-8" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=block"
+			rel="stylesheet"
+		/>
+		<style>
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			body {
+				position: relative;
+			}
+			html,
+			body {
+				width: 480px;
+				height: 920px;
+				background: transparent;
+				font-family: "Anuphan", sans-serif;
+				color: #14205a;
+			}
+			.phone {
+				position: absolute;
+				inset: 6px;
+				border-radius: 58px;
+				background: #14205a;
+				padding: 12px;
+			}
+			.screen {
+				height: 100%;
+				border-radius: 47px;
+				overflow: hidden;
+				background: #8fa6c9;
+				display: flex;
+				flex-direction: column;
+			}
+			.bar {
+				background: #fff;
+				padding: 18px 28px 12px;
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				font-weight: 700;
+				font-size: 28px;
+			}
+			.bar svg {
+				width: 40px;
+				height: 40px;
+			}
+			.chat {
+				flex: 1;
+				min-height: 0;
+				padding: 14px 16px;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				overflow: hidden;
+			}
+			.chat > * {
+				flex-shrink: 0;
+			}
+			.me {
+				align-self: flex-end;
+				background: #8de055;
+				border-radius: 22px;
+				padding: 7px 20px;
+				font-size: 24px;
+				font-weight: 600;
+			}
+			.bot {
+				align-self: flex-start;
+				background: #fff;
+				border-radius: 22px;
+				padding: 12px 18px;
+				font-size: 24px;
+				line-height: 1.4;
+				font-weight: 500;
+				max-width: 390px;
+				white-space: pre-wrap;
+			}
+			.carousel {
+				display: flex;
+				gap: 12px;
+			}
+			.bubble {
+				flex: 0 0 372px;
+				background: #fff;
+				border-radius: 22px;
+				overflow: hidden;
+			}
+			.v {
+				display: flex;
+				flex-direction: column;
+			}
+			.h {
+				display: flex;
+				align-items: baseline;
+			}
+			.btn {
+				border-radius: 12px;
+				padding: 7px;
+				text-align: center;
+				font-weight: 700;
+				font-size: 23px;
+			}
+			.menu {
+				height: 292px;
+				margin-top: auto;
+				background-size: cover;
+				flex-shrink: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="phone">
+			<div class="screen">
+				<div class="bar">
+					<svg viewBox="0 0 32 32">
+						<rect x="2" y="7" width="22" height="22" rx="6" fill="#14205a" />
+						<circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b" /></svg
+					>KepTok
+				</div>
+				<div class="chat"></div>
+			</div>
+		</div>
+		<script src="replies.js"></script>
+		<script>
+			const K = 1.42; // LINE's px to this mock's px
+			const SIZE = { xs: 14, sm: 15.5, md: 17, lg: 19, xl: 23, xxl: 28, "4xl": 48 };
+			const GAP = { xs: 2, sm: 5, md: 9 };
+			const el = (cls, style = {}) => {
+				const e = document.createElement("div");
+				e.className = cls;
+				Object.assign(e.style, style);
+				return e;
+			};
+			const px = (v) => (v ? `${parseFloat(v) * K}px` : undefined);
+			function draw(n, parent) {
+				const m = { marginTop: n.margin ? `${GAP[n.margin] * K}px` : undefined };
+				if (n.type === "text") {
+					const e = el("", {
+						...m,
+						color: n.color,
+						fontWeight: n.weight === "bold" ? 700 : 500,
+						fontSize: `${SIZE[n.size ?? "md"] * K}px`,
+						lineHeight: 1.3,
+						textAlign: n.align ?? "",
+						textDecoration: n.decoration ?? "",
+						overflowWrap: "anywhere",
+					});
+					if (parent === "h") e.style.flex = n.flex === 0 ? "none" : `${n.flex ?? 1} 1 0`;
+					e.textContent = n.text;
+					return e;
+				}
+				if (n.type === "separator") return el("", { ...m, borderTop: "2px solid #dfe3ee" });
+				if (n.type === "image")
+					return el("", { height: `${372 * 0.46}px`, background: `url(${n.url}) center/cover` });
+				if (n.type === "button") {
+					const link = n.style === "link",
+						second = n.style === "secondary";
+					const e = el("btn", {
+						...m,
+						background: link ? "none" : n.color,
+						color: link ? n.color : second ? "#14205a" : "#fff",
+					});
+					e.textContent = n.action.label;
+					return e;
+				}
+				const flat = n.layout !== "vertical";
+				const e = el(flat ? "h" : "v", {
+					...m,
+					gap: n.spacing ? `${GAP[n.spacing] * K}px` : "",
+					padding: px(n.paddingAll) ?? "",
+					background: n.backgroundColor ?? "",
+					borderRadius: px(n.cornerRadius) ?? "",
+				});
+				if (n.position === "absolute")
+					Object.assign(e.style, {
+						position: "absolute",
+						top: px(n.offsetTop),
+						left: px(n.offsetStart) ?? "",
+						right: px(n.offsetEnd) ?? "",
+						padding: "3px 14px",
+					});
+				else e.style.position = "relative";
+				e.append(...n.contents.map((c) => draw(c, flat ? "h" : "v")));
+				return e;
+			}
+			function bubble(b) {
+				const e = el("bubble");
+				if (b.hero) e.append(draw(b.hero));
+				e.append(draw({ ...b.body, paddingAll: "13px" }));
+				if (b.footer) {
+					const f = draw(b.footer);
+					f.style.padding = `0 ${13 * K}px ${13 * K}px`;
+					e.append(f);
+				}
+				return e;
+			}
+			const chat = document.querySelector(".chat");
+			for (const m of window.PHONES[location.hash.slice(1)]) {
+				if (m.type === "menu") {
+					const e = el("menu", { backgroundImage: `url(../../assets/richmenu-${m.mode}.jpg)` });
+					document.querySelector(".screen").append(e);
+				} else if (m.type === "flex") {
+					const row = el("carousel");
+					row.append(
+						...(m.contents.type === "carousel" ? m.contents.contents : [m.contents]).map(bubble),
+					);
+					chat.append(row);
+				} else {
+					const e = el(m.type === "me" ? "me" : "bot");
+					e.textContent = m.text;
+					chat.append(e);
+				}
+			}
+			document.title = `${chat.scrollHeight}/${chat.clientHeight}`;
+		</script>
+	</body>
+</html>

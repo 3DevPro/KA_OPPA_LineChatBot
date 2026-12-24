@@ -1,6 +1,7 @@
 <!doctype html>
-<!-- KepTok rich menu, 2500x1686 (LINE "large"). Render: node scripts/render-richmenu.mjs
-     Tap areas live in scripts/line-setup.mjs and must match this grid:
+<!-- KepTok rich menus, 2500x1686 (LINE "large"), one per mode: #customer, #shop, #rider.
+     Render: node scripts/render-richmenu.mjs
+     Tap areas live in scripts/line-setup.mjs and must match this grid and the tile order below:
      left hero 0-1250 x 0-1686 | right 2x2 tiles of 625x843 starting at x=1250. -->
 <html lang="th">
 	<head>
@@ -198,13 +199,84 @@
 				z-index: 1;
 			}
 
-			/* การจอง: a pickup ticket tilted off the top corner */
-			.t1 {
+			.yellow {
 				background: var(--yellow);
 			}
-			.t1 .go {
+			.white {
+				background: #fff;
+			}
+			.green {
+				background: var(--leaf);
+				color: #fff;
+			}
+			.blue {
+				background: #2b3a86;
+				color: #fff;
+			}
+			.yellow .go {
 				background: var(--ink);
 				color: var(--yellow);
+			}
+			.white .go {
+				background: var(--red);
+				color: #fff;
+			}
+			.green .go {
+				background: #fff;
+				color: var(--leaf);
+			}
+			.blue .go {
+				background: var(--yellow);
+				color: var(--ink);
+			}
+			.tile .icon {
+				position: absolute;
+				top: 90px;
+				left: 60px;
+				width: 270px;
+				height: 270px;
+			}
+			/* a mode switch looks different from an action: a toggle, not a picture */
+			.switch {
+				position: absolute;
+				top: 120px;
+				left: 64px;
+				width: 300px;
+				height: 160px;
+				border-radius: 80px;
+				background: rgba(255, 255, 255, 0.22);
+			}
+			.switch::after {
+				content: "";
+				position: absolute;
+				right: 18px;
+				top: 18px;
+				width: 124px;
+				height: 124px;
+				border-radius: 50%;
+				background: var(--yellow);
+			}
+			.switch-label {
+				position: relative;
+				z-index: 2;
+				font-family: "Anuphan";
+				font-weight: 600;
+				font-size: 52px;
+				opacity: 0.85;
+			}
+			.switch-label + h2 {
+				font-size: 100px;
+			}
+			.mode {
+				margin-left: auto;
+				font-family: "Anuphan";
+				font-weight: 700;
+				font-size: 56px;
+				letter-spacing: 0;
+				background: var(--yellow);
+				color: var(--ink);
+				border-radius: 999px;
+				padding: 10px 40px;
 			}
 			.ticket {
 				top: 70px;
@@ -217,9 +289,6 @@
 				box-shadow: 0 24px 50px rgba(90, 70, 0, 0.28);
 				display: grid;
 				place-content: center;
-				-webkit-mask:
-					radial-gradient(circle 40px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
-					radial-gradient(circle 40px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
 			}
 			.ticket small {
 				font-family: "Anuphan";
@@ -238,241 +307,91 @@
 				padding: 10px 30px 18px;
 				margin-top: 8px;
 			}
-
-			/* ร้านโปรด: shop awning across the top, big heart */
-			.t2 {
-				background: #fff;
-			}
-			.t2 .go {
-				background: var(--red);
-				color: #fff;
-			}
-			.awning {
-				top: 0;
-				left: 0;
-				right: 0;
-				height: 150px;
-				background: repeating-linear-gradient(90deg, var(--red) 0 98px, #fff 98px 196px);
-			}
-			.awning::after {
-				content: "";
-				position: absolute;
-				left: 0;
-				right: 0;
-				top: 150px;
-				height: 49px;
-				background:
-					radial-gradient(circle 49px at 49px 0, var(--red) 98%, #0000) 0 0 / 196px 49px repeat-x,
-					radial-gradient(circle 49px at 147px 0, #fff 98%, #0000) 0 0 / 196px 49px repeat-x;
-				filter: drop-shadow(0 6px 0 rgba(20, 32, 90, 0.08));
-			}
-			.heart {
-				top: 255px;
-				right: 60px;
-				width: 230px;
-				color: var(--red);
-				transform: rotate(10deg);
-			}
-
-			/* SDGs: a 17-colour ring */
-			.t3 {
-				background: var(--leaf);
-				color: #fff;
-			}
-			.t3 .go {
-				background: #fff;
-				color: var(--leaf);
-			}
-			.wheel {
-				top: -170px;
-				right: -170px;
-				width: 520px;
-				height: 520px;
-				border-radius: 50%;
-				background: conic-gradient(
-					#e5243b 0 6%,
-					#dda63a 0 12%,
-					#4c9f38 0 18%,
-					#c5192d 0 24%,
-					#ff3a21 0 30%,
-					#26bde2 0 36%,
-					#fcc30b 0 42%,
-					#a21942 0 48%,
-					#fd6925 0 54%,
-					#dd1367 0 60%,
-					#fd9d24 0 66%,
-					#bf8b2e 0 72%,
-					#3f7e44 0 78%,
-					#0a97d9 0 84%,
-					#56c02b 0 90%,
-					#00689d 0 95%,
-					#19486a 0 100%
-				);
-				-webkit-mask: radial-gradient(circle, #0000 52%, #000 53%);
-			}
-			.t3 .tag {
-				position: relative;
-				z-index: 2;
-				align-self: flex-start;
-				margin-bottom: 26px;
-				font-family: "Anuphan";
-				font-weight: 700;
-				font-size: 46px;
-				background: rgba(255, 255, 255, 0.16);
-				border-radius: 999px;
-				padding: 12px 34px;
-			}
-
-			/* วิธีใช้: three steps on a dashed path */
-			.t4 {
-				background: #2b3a86;
-				color: #fff;
-			}
-			.t4 .go {
-				background: var(--yellow);
-				color: var(--ink);
-			}
-			.steps {
-				top: 200px;
-				left: 64px;
-				right: 64px;
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-			}
-			.steps::before {
-				content: "";
-				position: absolute;
-				left: 60px;
-				right: 60px;
-				top: 64px;
-				border-top: 8px dashed rgba(255, 255, 255, 0.45);
-			}
-			.steps span {
-				position: relative;
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				gap: 22px;
-				font-family: "Anuphan";
-				font-weight: 600;
-				font-size: 48px;
-			}
-			.steps i {
-				position: relative;
-				width: 128px;
-				height: 128px;
-				border-radius: 50%;
-				background: #fff;
-				color: var(--ink);
-				display: grid;
-				place-items: center;
-				font-style: normal;
-				font-weight: 800;
-				font-size: 76px;
-			}
-			.steps span:last-child i {
-				background: var(--yellow);
-			}
 		</style>
 	</head>
 	<body>
-		<section class="hero">
-			<img src="../public/img/croissant.jpg" alt="" />
-			<div class="brand">
-				<svg viewBox="0 0 32 32">
-					<rect x="2" y="7" width="22" height="22" rx="6" fill="#fff" />
-					<circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b" /></svg
-				>KepTok
-			</div>
-			<h1>ขนมดีๆ<br />ก่อนร้านปิด</h1>
-			<div class="sticker"><small>ถูกกว่า</small><b>ปกติ</b></div>
-			<div class="cta">
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.4"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-					<circle cx="12" cy="10" r="3" /></svg
-				>หาขนมใกล้ฉัน
-			</div>
-		</section>
-
-		<section class="tile t1">
-			<div class="art ticket"><small>รหัสรับของ</small><b>BK7Q</b></div>
-			<h2>การจอง<br />ของฉัน</h2>
-			<div class="go">
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M5 12h14M13 6l6 6-6 6" />
-				</svg>
-			</div>
-		</section>
-		<section class="tile t2">
-			<div class="art awning"></div>
-			<svg class="art heart" viewBox="0 0 24 24" fill="currentColor">
-				<path
-					d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z"
-				/>
-			</svg>
-			<h2>ร้าน<br />โปรด</h2>
-			<div class="go">
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M5 12h14M13 6l6 6-6 6" />
-				</svg>
-			</div>
-		</section>
-		<section class="tile t3">
-			<div class="art wheel"></div>
-			<span class="tag">ลดขยะอาหาร</span>
-			<h2>SDGs</h2>
-			<div class="go">
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M5 12h14M13 6l6 6-6 6" />
-				</svg>
-			</div>
-		</section>
-		<section class="tile t4">
-			<div class="art steps">
-				<span><i>1</i>หา</span><span><i>2</i>จอง</span><span><i>3</i>รับ</span>
-			</div>
-			<h2>วิธีใช้</h2>
-			<div class="go">
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M5 12h14M13 6l6 6-6 6" />
-				</svg>
-			</div>
-		</section>
+		<script>
+			const stroke =
+				'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+			const icon = (d) => `<svg class="icon" viewBox="0 0 24 24" ${stroke}>${d}</svg>`;
+			// Lucide icons (ISC licence)
+			const HEART =
+				'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
+			const GIVE =
+				'<path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7z"/>';
+			const CHART =
+				'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>';
+			const STORE =
+				'<path d="M3 9l1.500-5h15L21 9"/><path d="M4 12v9h16v-9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M9 21v-6h6v6"/>';
+			const PIN =
+				'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>';
+			const COINS =
+				'<circle cx="8" cy="8" r="6"/><path d="M18.090 10.370A6 6 0 1 1 10.340 18"/><path d="M7 6h1v4"/>';
+			const HELP =
+				'<circle cx="12" cy="12" r="10"/><path d="M9.090 9a3 3 0 0 1 5.830 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>';
+			const PLUS = '<path d="M5 12h14"/><path d="M12 5v14"/>';
+			const BIKE =
+				'<circle cx="18.500" cy="17.500" r="3.500"/><circle cx="5.500" cy="17.500" r="3.500"/><circle cx="15" cy="5" r="1"/><path d="M12 17.500V14l-3-3 4-3 2 3h2"/>';
+			const TICKET = '<div class="art ticket"><small>รหัสรับของ</small><b>BK7Q</b></div>';
+			const tile = (tone, title, art) => ({ tone, title, art });
+			const toMode = (title) => ({
+				tone: "blue",
+				title,
+				art: '<div class="switch"></div>',
+				label: "เปลี่ยนเป็น",
+			});
+			const MENUS = {
+				customer: {
+					photo: "khao-man-kai",
+					mode: "",
+					h1: "ของดี<br>ก่อนร้านปิด",
+					cta: "หาของใกล้ฉัน",
+					ctaIcon: PIN,
+					sticker: "<small>ถูกกว่า</small><b>ปกติ</b>",
+					tiles: [
+						tile("yellow", "การจอง<br>ของฉัน", TICKET),
+						tile("white", "ร้าน<br>โปรด", icon(HEART)),
+						toMode("ร้านค้า"),
+						toMode("ไรเดอร์"),
+					],
+				},
+				shop: {
+					photo: "bread-shop",
+					mode: "ร้านค้า",
+					h1: "ของเหลือ<br>วันนี้มีไหม",
+					cta: "ลงขาย",
+					ctaIcon: PLUS,
+					tiles: [
+						tile("green", "บริจาค", icon(GIVE)),
+						tile("yellow", "ยอด<br>วันนี้", icon(CHART)),
+						tile("white", "เปลี่ยน<br>ร้าน", icon(STORE)),
+						toMode("ลูกค้า"),
+					],
+				},
+				rider: {
+					photo: "kaphrao",
+					mode: "ไรเดอร์",
+					h1: "รับงานส่ง<br>รอบ มธ.",
+					cta: "ดูงานส่ง",
+					ctaIcon: BIKE,
+					tiles: [
+						tile("yellow", "งาน<br>ของฉัน", icon(PIN)),
+						tile("green", "รายได้", icon(COINS)),
+						tile("white", "วิธีใช้", icon(HELP)),
+						toMode("ลูกค้า"),
+					],
+				},
+			};
+			const m = MENUS[location.hash.slice(1)] ?? MENUS.customer;
+			const go = `<div class="go"><svg viewBox="0 0 24 24" ${stroke.replace('"2"', '"3"')}><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`;
+			document.body.innerHTML = `
+				<section class="hero">
+					<img src="../public/img/${m.photo}.jpg" alt="">
+					<div class="brand"><svg viewBox="0 0 32 32"><rect x="2" y="7" width="22" height="22" rx="6" fill="#fff"/><circle cx="23.5" cy="8.5" r="6.5" fill="#ffd43b"/></svg>KepTok${m.mode ? `<span class="mode">${m.mode}</span>` : ""}</div>
+					<h1>${m.h1}</h1>
+					${m.sticker ? `<div class="sticker">${m.sticker}</div>` : ""}
+					<div class="cta"><svg viewBox="0 0 24 24" ${stroke}>${m.ctaIcon}</svg>${m.cta}</div>
+				</section>${m.tiles.map((t) => `<section class="tile ${t.tone}">${t.art}${t.label ? `<span class="switch-label">${t.label}</span>` : ""}<h2>${t.title}</h2>${go}</section>`).join("")}`;
+		</script>
 	</body>
 </html>

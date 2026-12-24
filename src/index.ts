@@ -1,14 +1,17 @@
 /* KepTok LINE bot. Routes:
  *   POST /webhook        LINE Messaging API webhook (signature checked)
  *   POST /api/listings   a shop posts new stock; followers get a LINE push (Bearer ADMIN_KEY)
+ *   GET  /api/stats      public totals for the website dashboard (aggregates only)
  *   GET  /health
  *   GET  /img/*          card photos, served as static assets from public/
  */
 import { env } from "cloudflare:workers";
 import { handleEvent } from "./bot.ts";
-import { AREAS, addListing, followersOf } from "./db.ts";
+import type { Ctx } from "./bot.ts";
+import { AREAS } from "./config.ts";
+import { addListing, dailyStats, followersOf } from "./db.ts";
 import { listingCarousel } from "./flex.ts";
-import { multicast, reply, verifySignature } from "./line.ts";
+import { linkMenu, MENU_ALIAS, multicast, reply, verifySignature } from "./line.ts";
 import type { LineEvent } from "./line.ts";
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
@@ -45,15 +48,21 @@ async function webhook(request: Request, ctx: ExecutionContext): Promise<Respons
 	if (!events) {
 		return json({ error: "bad json" }, 400);
 	}
-	const base = new URL(request.url).origin;
+	const token = env.LINE_CHANNEL_ACCESS_TOKEN;
+	const bot: Ctx = {
+		db: env.DB,
+		base: new URL(request.url).origin,
+		notify: (to, messages) => multicast(token, to, messages),
+		showMenu: (userId, mode) => linkMenu(token, userId, MENU_ALIAS[mode]),
+	};
 	// Answer LINE at once; do the work after the response.
 	ctx.waitUntil(
 		Promise.all(
 			events.map(async (ev) => {
 				try {
-					const messages = await handleEvent({ db: env.DB, base }, ev);
+					const messages = await handleEvent(bot, ev);
 					if (messages.length && ev.replyToken) {
-						await reply(env.LINE_CHANNEL_ACCESS_TOKEN, ev.replyToken, messages);
+						await reply(token, ev.replyToken, messages);
 					}
 				} catch (error) {
 					console.error("event failed", ev.type, error);
@@ -109,10 +118,14 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 		to: fields.get("to"),
 		lat: fields.get("lat"),
 		lng: fields.get("lng"),
+		showName: fields.get("show_name"),
 	};
 	const shop = str(b.shop, 40);
 	const area = typeof b.area === "string" && AREAS.includes(b.area) ? b.area : null;
-	const cat = b.cat === "bakery" || b.cat === "cafe" || b.cat === "dessert" ? b.cat : null;
+	const cat =
+		b.cat === "food" || b.cat === "bakery" || b.cat === "cafe" || b.cat === "dessert"
+			? b.cat
+			: null;
 	// Every listing is a Surprise Box; a shop may still name its box.
 	const title = str(b.title, 50) ?? "Surprise Box";
 	const orig = int(b.orig, 20, 100_000);
@@ -136,10 +149,18 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 	) {
 		return json(
 			{
-				error: `required: shop, area (one of ${AREAS.join("/")}), cat, orig (box value), price, qty (boxes), from, to, lat, lng; optional: title, img`,
+				error: `required: shop, area (one of ${AREAS.join("/")}), cat, orig (box value), price, qty (boxes), from, to, lat, lng; optional: title, img, show_name (false hides the shop)`,
 			},
 			400,
 		);
+	}
+	if (to <= from) {
+		return json({ error: "to must be after from" }, 400);
+	}
+	// A wrong guess here would name a shop that asked to stay hidden.
+	const show = b.showName;
+	if (show !== undefined && show !== true && show !== false && show !== 0 && show !== 1) {
+		return json({ error: "show_name must be true or false" }, 400);
 	}
 	if (price >= orig) {
 		return json({ error: "price must be below orig" }, 400);
@@ -160,9 +181,11 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 		pick_to: to,
 		lat,
 		lng,
+		show_name: show === false || show === 0 ? 0 : 1,
 	});
 
-	const followers = await followersOf(env.DB, shop);
+	// A push names the shop, so a hidden listing goes out silently.
+	const followers = listing.show_name ? await followersOf(env.DB, shop) : [];
 	const base = new URL(request.url).origin;
 	if (followers.length) {
 		ctx.waitUntil(
@@ -175,6 +198,17 @@ async function postListing(request: Request, ctx: ExecutionContext): Promise<Res
 	return json({ listing, notified: followers.length }, 201);
 }
 
+const STATS_DAYS = 30;
+
+/** Public, read by the KepTok website from another origin. */
+async function stats(): Promise<Response> {
+	const days = await dailyStats(env.DB, STATS_DAYS);
+	return Response.json(
+		{ updated_at: new Date().toISOString(), today: days.at(-1), days },
+		{ headers: { "access-control-allow-origin": "*", "cache-control": "public, max-age=30" } },
+	);
+}
+
 export default {
 	async fetch(request, _env, ctx): Promise<Response> {
 		const { pathname } = new URL(request.url);
@@ -183,6 +217,9 @@ export default {
 		}
 		if (pathname === "/api/listings" && request.method === "POST") {
 			return postListing(request, ctx);
+		}
+		if (pathname === "/api/stats" && request.method === "GET") {
+			return stats();
 		}
 		if (pathname === "/health" || pathname === "/") {
 			return json({ ok: true, service: "keptok-line-bot" });

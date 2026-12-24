@@ -8,3 +8,5 @@ dist/
 !.env.example
 *.log
 .DS_Store
+design/deck/out/
+design/deck/replies.js

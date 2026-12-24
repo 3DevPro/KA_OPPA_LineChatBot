@@ -47,14 +47,19 @@ export async function verifySignature(
 	return crypto.subtle.verify("HMAC", key, given, enc.encode(body));
 }
 
+/** Failures are logged, never thrown: a message that fails must not hide work already saved. */
 async function call(token: string, path: string, payload: unknown): Promise<void> {
-	const res = await fetch(`${API}${path}`, {
-		method: "POST",
-		headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-		body: JSON.stringify(payload),
-	});
-	if (!res.ok) {
-		console.error(`LINE ${path} failed: ${res.status} ${await res.text()}`);
+	try {
+		const res = await fetch(`${API}${path}`, {
+			method: "POST",
+			headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+			body: JSON.stringify(payload),
+		});
+		if (!res.ok) {
+			console.error(`LINE ${path} failed: ${res.status} ${await res.text()}`);
+		}
+	} catch (error) {
+		console.error(`LINE ${path} unreachable`, error);
 	}
 }
 
@@ -75,5 +80,31 @@ export async function multicast(
 			to: to.slice(i, i + 500),
 			messages: messages.slice(0, 5),
 		});
+	}
+}
+
+/** Rich menu alias per mode; scripts/line-setup.mjs creates them. */
+export const MENU_ALIAS = {
+	customer: "keptok-customer",
+	shop: "keptok-shop",
+	rider: "keptok-rider",
+} as const;
+
+/** Shows one user the menu for their mode. The menu's own tabs switch by themselves; typed commands need this. */
+export async function linkMenu(token: string, userId: string, aliasId: string): Promise<void> {
+	try {
+		const res = await fetch(`${API}/richmenu/alias/${aliasId}`, {
+			headers: { authorization: `Bearer ${token}` },
+		});
+		if (!res.ok) {
+			console.error(`LINE rich menu alias ${aliasId} failed: ${res.status} ${await res.text()}`);
+			return;
+		}
+		const { richMenuId } = await res.json<{ richMenuId?: string }>();
+		if (richMenuId) {
+			await call(token, `/user/${userId}/richmenu/${richMenuId}`, {});
+		}
+	} catch (error) {
+		console.error(`LINE rich menu alias ${aliasId} unreachable`, error);
 	}
 }

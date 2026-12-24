@@ -1,13 +1,64 @@
 /* Flex Message builders. Colours follow the KepTok web demo: navy ink, sticker yellow, strike red. */
-import type { Listing, Reservation } from "./db.ts";
-import type { Message } from "./line.ts";
+import { DELIVERY_FEE } from "./config.ts";
+import type { DraftData, Job, Listing, Method, Reservation } from "./db.ts";
+import type { Json, Message } from "./line.ts";
 
 const INK = "#14205A";
 const INK2 = "#4B5375";
 const RED = "#E0322F";
 const LEAF = "#1F7A4D";
 
-const img = (base: string, l: Listing) => `${base}/img/${l.img}.jpg`;
+/** What customers see in place of the shop's name while it is hidden. */
+export const shopLabel = (l: Pick<Listing, "shop" | "area" | "show_name">) =>
+	l.show_name ? l.shop : l.area.startsWith("ใน") ? `ร้าน${l.area}` : `ร้านแถว${l.area}`;
+
+/** A hidden shop also gets a neutral photo, since its usual one would give it away. */
+const img = (base: string, l: Listing) => `${base}/img/${l.show_name ? l.img : "hidden-shop"}.jpg`;
+
+const text = (t: string, more: { [key: string]: Json } = {}): Json => ({
+	type: "text",
+	text: t,
+	color: INK,
+	wrap: true,
+	...more,
+});
+const button = (label: string, data: string, more: { [key: string]: Json } = {}): Json => ({
+	type: "button",
+	style: "primary",
+	color: INK,
+	height: "sm",
+	action: postback(label, data, label),
+	...more,
+});
+const card = (altText: string, body: Array<Json>, footer?: Array<Json>): Message => ({
+	type: "flex",
+	altText,
+	contents: bubble(body, footer),
+});
+const bubble = (body: Array<Json>, footer?: Array<Json>): Json => ({
+	type: "bubble",
+	size: "kilo",
+	body: { type: "box", layout: "vertical", spacing: "sm", paddingAll: "18px", contents: body },
+	...(footer
+		? {
+				footer: {
+					type: "box",
+					layout: "vertical",
+					spacing: "sm",
+					paddingTop: "0px",
+					contents: footer,
+				},
+			}
+		: null),
+});
+const row = (label: string, value: string, more: { [key: string]: Json } = {}): Json => ({
+	type: "box",
+	layout: "baseline",
+	contents: [
+		text(label, { size: "sm", color: INK2, flex: 2, wrap: false }),
+		text(value, { size: "sm", flex: 3, align: "end", ...more }),
+	],
+});
 
 export const postback = (label: string, data: string, displayText?: string) => ({
 	type: "postback",
@@ -67,24 +118,33 @@ function listingBubble(base: string, l: Listing & { km?: number }) {
 					contents: [
 						{
 							type: "text",
-							text: l.shop,
+							text: shopLabel(l),
 							weight: "bold",
 							size: "md",
 							color: INK,
 							flex: 1,
 							wrap: true,
 						},
-						{
-							type: "text",
-							text: "ติดตาม",
-							size: "xs",
-							color: INK2,
-							flex: 0,
-							action: postback("ติดตาม", `a=follow&shop=${encodeURIComponent(l.shop)}`),
-						},
+						...(l.show_name
+							? [
+									{
+										type: "text",
+										text: "ติดตาม",
+										size: "xs",
+										color: INK2,
+										flex: 0,
+										action: postback("ติดตาม", `a=follow&shop=${encodeURIComponent(l.shop)}`),
+									},
+								]
+							: []),
 					],
 				},
-				{ type: "text", text: "Surprise Box", size: "xs", color: INK2 },
+				{
+					type: "text",
+					text: l.show_name ? "Surprise Box" : "Surprise Box จากร้านที่ไม่เปิดเผยชื่อ",
+					size: "xs",
+					color: INK2,
+				},
 				{
 					type: "box",
 					layout: "baseline",
@@ -150,56 +210,69 @@ export function listingCarousel(
 	};
 }
 
-export function confirmReserve(l: Listing): Message {
-	return {
-		type: "template",
-		altText: `ยืนยันจอง ${l.title}`,
-		template: {
-			type: "confirm",
-			text: `จอง Surprise Box ร้าน ${l.shop}\n฿${l.price} (ราคาปกติ ฿${l.orig})\nรับ ${l.pick_from}-${l.pick_to}`.slice(
-				0,
-				240,
-			),
-			actions: [
-				postback("ยืนยัน", `a=reserve&id=${l.id}`, "ยืนยันการจอง"),
-				postback("ยกเลิก", "a=noop", "ไม่จองแล้ว"),
-			],
-		},
-	};
+/** Collect it yourself, or have a student rider bring it. */
+export function chooseMethod(l: Listing): Message {
+	return card(
+		"เลือกวิธีรับของ",
+		[
+			text("เลือกวิธีรับของ", { weight: "bold", size: "lg" }),
+			text(`${shopLabel(l)} รับ ${l.pick_from}-${l.pick_to}`, { size: "sm", color: INK2 }),
+			...(l.show_name ? [] : [text("ถ้ารับเอง จะเห็นชื่อร้านหลังจอง", { size: "xs", color: INK2 })]),
+		],
+		[
+			button(`รับหน้าร้าน ฿${l.price}`, `a=reserve&id=${l.id}`),
+			button(`ให้ไรเดอร์ส่ง ฿${l.price + DELIVERY_FEE}`, `a=drop&id=${l.id}`, { color: LEAF }),
+		],
+	);
 }
 
-/** Pickup ticket. The quick replies offer the next steps instead of crowding the card. */
-export function ticket(l: Listing, code: string): Message {
+export function confirmDelivery(l: Listing, place: string): Message {
+	return card(
+		"ยืนยันให้ไรเดอร์ส่ง",
+		[
+			text("ให้ไรเดอร์นักศึกษาส่ง", { weight: "bold", size: "lg" }),
+			row("จาก", shopLabel(l)),
+			row("ส่งที่", place),
+			{ type: "separator", margin: "md" },
+			row("Surprise Box", `฿${l.price}`, { margin: "md" }),
+			row("ค่าส่ง", `฿${DELIVERY_FEE}`),
+			row("รวม", `฿${l.price + DELIVERY_FEE}`, { weight: "bold", size: "lg" }),
+		],
+		[button("ยืนยันการจอง", "a=deliver")],
+	);
+}
+
+const codeHint = (method: Method) =>
+	method === "delivery" ? "บอกรหัสนี้กับไรเดอร์เมื่อได้รับของ" : "แสดงรหัสนี้ที่ร้าน";
+
+/** Pickup ticket. A hidden shop's name appears only here, and only when the customer must go there. */
+export function ticket(l: Listing, code: string, method: Method, place = ""): Message {
+	const delivery = method === "delivery";
 	return {
-		type: "flex",
-		altText: `จองแล้ว รหัสรับของ ${code}`,
-		contents: {
-			type: "bubble",
-			size: "kilo",
-			body: {
-				type: "box",
-				layout: "vertical",
-				spacing: "sm",
-				paddingAll: "18px",
-				contents: [
-					{ type: "text", text: "รหัสรับของ", size: "xs", color: LEAF, weight: "bold" },
-					{ type: "text", text: code, weight: "bold", size: "4xl", color: INK },
-					{ type: "separator", margin: "md" },
-					{ type: "text", text: l.shop, weight: "bold", color: INK, wrap: true, margin: "md" },
-					{ type: "text", text: `Surprise Box ฿${l.price}`, size: "sm", color: INK },
-					{ type: "text", text: `รับ ${l.pick_from}-${l.pick_to}`, size: "sm", color: INK },
-				],
-			},
-		},
+		...card(`จองแล้ว รหัสรับของ ${code}`, [
+			text("รหัสรับของ", { size: "xs", color: LEAF, weight: "bold" }),
+			text(code, { weight: "bold", size: "4xl" }),
+			text(codeHint(method), { size: "xs", color: INK2 }),
+			{ type: "separator", margin: "md" },
+			text(delivery ? shopLabel(l) : l.shop, { weight: "bold", margin: "md" }),
+			text(`Surprise Box ฿${delivery ? l.price + DELIVERY_FEE : l.price}`, { size: "sm" }),
+			text(delivery ? `ไรเดอร์ส่งที่ ${place}` : `รับ ${l.pick_from}-${l.pick_to} ${l.area}`, {
+				size: "sm",
+			}),
+		]),
 		quickReply: {
 			items: [
-				{
-					type: "action",
-					action: postback(
-						`ติดตาม ${l.shop}`.slice(0, 20),
-						`a=follow&shop=${encodeURIComponent(l.shop)}`,
-					),
-				},
+				...(l.show_name
+					? [
+							{
+								type: "action",
+								action: postback(
+									`ติดตาม ${l.shop}`.slice(0, 20),
+									`a=follow&shop=${encodeURIComponent(l.shop)}`,
+								),
+							},
+						]
+					: []),
 				{ type: "action", action: { type: "message", label: "การจองของฉัน", text: "การจองของฉัน" } },
 			],
 		},
@@ -212,31 +285,18 @@ export function reservationList(rs: Array<Reservation>): Message {
 		altText: `การจองของฉัน ${rs.length} รายการ`,
 		contents: {
 			type: "carousel",
-			contents: rs.map((r) => ({
-				type: "bubble",
-				size: "micro",
-				body: {
-					type: "box",
-					layout: "vertical",
-					spacing: "xs",
-					contents: [
-						{ type: "text", text: r.code, weight: "bold", size: "xxl", color: INK },
-						{
-							type: "text",
-							text: "Surprise Box",
-							weight: "bold",
-							size: "sm",
-							color: INK,
-							wrap: true,
-						},
-						{ type: "text", text: r.shop, size: "xs", color: INK2, wrap: true },
-						{ type: "text", text: `รับ ${r.pick_from}-${r.pick_to}`, size: "xs", color: LEAF },
+			contents: rs.map((r) =>
+				bubble(
+					[
+						text(r.code, { weight: "bold", size: "xxl" }),
+						text(r.method === "delivery" ? shopLabel(r) : r.shop, { weight: "bold", size: "sm" }),
+						text(r.method === "delivery" ? "ไรเดอร์ส่ง" : `รับหน้าร้าน ${r.pick_from}-${r.pick_to}`, {
+							size: "xs",
+							color: LEAF,
+						}),
+						text(codeHint(r.method), { size: "xs", color: INK2 }),
 					],
-				},
-				footer: {
-					type: "box",
-					layout: "vertical",
-					contents: [
+					[
 						{
 							type: "button",
 							style: "link",
@@ -245,8 +305,109 @@ export function reservationList(rs: Array<Reservation>): Message {
 							action: postback("ยกเลิกการจอง", `a=cancel&code=${r.code}`, `ยกเลิก ${r.code}`),
 						},
 					],
-				},
-			})),
+				),
+			),
 		},
 	};
+}
+
+/** The shop checks its box, shows or hides its name, and publishes. */
+export function reviewPost(shop: Listing, d: DraftData): Message {
+	const show = d.show !== false;
+	return card(
+		"ตรวจก่อนลงขาย",
+		[
+			text("ตรวจก่อนลงขาย", { weight: "bold", size: "lg" }),
+			row("จำนวน", `${d.qty} กล่อง`),
+			row("ราคา", `฿${d.price} จาก ฿${shop.orig}`),
+			row("เวลารับ", `${d.from}-${d.to}`),
+			row("ชื่อร้าน", show ? "เปิด" : "ปิด", { weight: "bold", color: show ? LEAF : RED }),
+			text(
+				show ? `ลูกค้าเห็นว่า "${shop.shop}"` : `ลูกค้าเห็นว่า "${shopLabel({ ...shop, show_name: 0 })}"`,
+				{ size: "xs", color: INK2 },
+			),
+			text("ของที่มีกะทิลงขายไม่ได้ เพราะเสียง่าย", { size: "xs", color: INK2 }),
+		],
+		[
+			button(show ? "ปิดชื่อร้าน" : "เปิดชื่อร้าน", `a=name&v=${show ? 0 : 1}`, {
+				style: "secondary",
+				color: "#E9ECF5",
+			}),
+			button("ลงขายเลย", "a=publish"),
+		],
+	);
+}
+
+export function donateReceipt(shop: string, qty: number, point: string): Message {
+	return card("บันทึกการบริจาคแล้ว", [
+		text("บันทึกการบริจาคแล้ว", { weight: "bold", size: "lg", color: LEAF }),
+		row("จาก", shop),
+		row("จำนวน", `${qty} กล่อง`),
+		row("ส่งที่", point),
+	]);
+}
+
+export function summary(title: string, rows: Array<[string, string]>): Message {
+	return card(title, [
+		text(title, { weight: "bold", size: "lg" }),
+		...rows.map(([label, value]) => row(label, value, { weight: "bold" })),
+	]);
+}
+
+/** Open jobs. The shop's name, the exact drop-off and the customer's code stay out until needed. */
+export function jobList(jobs: Array<Job>): Message {
+	return {
+		type: "flex",
+		altText: `งานส่ง ${jobs.length} งาน`,
+		contents: {
+			type: "carousel",
+			contents: jobs.map((j) =>
+				bubble(
+					[
+						text(`งาน #${j.id}`, { size: "xs", color: INK2 }),
+						text(`ได้ ฿${j.rider_share}`, { weight: "bold", size: "xl", color: LEAF }),
+						row("รับของ", j.area),
+						row("ส่งที่", j.place),
+						row("เวลา", `${j.pick_from}-${j.pick_to}`),
+					],
+					[button("รับงานนี้", `a=accept&id=${j.id}`)],
+				),
+			),
+		},
+	};
+}
+
+const mapUrl = (lat: number, lng: number) =>
+	`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+const linkButton = (label: string, uri: string): Json => ({
+	type: "button",
+	style: "secondary",
+	color: "#E9ECF5",
+	height: "sm",
+	action: { type: "uri", label, uri },
+});
+
+export function jobCard(j: Job): Message {
+	return card(
+		`งาน #${j.id} ของคุณ`,
+		[
+			text(`งาน #${j.id} ของคุณ`, { weight: "bold", size: "lg" }),
+			row("รับของที่", j.shop),
+			row("เวลา", `${j.pick_from}-${j.pick_to}`),
+			row("ส่งที่", j.note ? `${j.place} ${j.note}` : j.place),
+			row("รายได้", `฿${j.rider_share}`, { weight: "bold", color: LEAF }),
+			text(`ที่ร้าน บอกเลขงาน #${j.id}`, { size: "xs", color: INK2, margin: "md" }),
+			text("ส่งถึงแล้ว พิมพ์รหัส 4 ตัวที่ลูกค้าบอก", { size: "xs", color: INK2 }),
+		],
+		[
+			...(j.lat !== null && j.lng !== null ? [linkButton("แผนที่จุดส่ง", mapUrl(j.lat, j.lng))] : []),
+			{
+				type: "button",
+				style: "link",
+				height: "sm",
+				color: RED,
+				action: postback("คืนงาน", `a=return&id=${j.id}`, "คืนงาน"),
+			},
+		],
+	);
 }
